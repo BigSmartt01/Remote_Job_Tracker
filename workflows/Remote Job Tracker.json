@@ -1,0 +1,950 @@
+{
+  "name": "Remote Job Tracker",
+  "nodes": [
+    {
+      "id": "1b637684-199a-4e7d-9f5e-cd694061a10b",
+      "name": "Daily 06:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        },
+        "timezone": "Africa/Lagos"
+      }
+    },
+    {
+      "id": "a40fbed7-fa8b-4458-91ce-e86089888fc5",
+      "name": "Read Settings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Settings"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "8baff575-90de-439e-922c-10a26024b074",
+      "name": "Read Processed Posts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Processed Posts"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "e121c16f-67b2-43c1-9ed5-9498b90bef6c",
+      "name": "Read Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nconst REQUIRED = [\"source_url\",\"workflow_name\",\"trigger_schedule\",\"timezone\",\"max_pages_first_run\",\"max_pages_daily_run\",\"pagination_method\",\"http_timeout_s\",\"max_retries\",\"user_agent\",\"n8n_version\",\"backlog_complete\",\"last_run\",\"last_run_status\",\"new_positions_last_run\",\"new_posts_last_run\",\"posts_failed_last_run\",\"duplicates_skipped_last_run\",\"posts_flagged_for_review_last_run\",\"discovery_stop_reason\",\"total_positions_all_time\",\"total_posts_processed\"];\nconst missing = REQUIRED.filter(function (k) { return !Object.prototype.hasOwnProperty.call(settings, k); });\nif (missing.length > 0) {\n  throw new Error('Settings header mismatch: missing keys ' + missing.join(', '));\n}\nconst processed = [];\nfor (const it of $('Read Processed Posts').all()) {\n  const j = it.json || {};\n  if (j.post_url && String(j.post_url).trim() !== 'post_url') processed.push(j);\n}\nif (processed.length > 0) {\n  const cols = [\"post_url\",\"post_title\",\"date_first_scraped\",\"last_checked\",\"position_count\",\"needs_review_count\",\"parse_notes\"];\n  for (const col of cols) {\n    if (!Object.prototype.hasOwnProperty.call(processed[0], col)) {\n      throw new Error('Processed Posts header mismatch: missing column ' + col);\n    }\n  }\n}\nfunction normUrl(u) {\n  try {\n    const x = new URL(String(u).trim());\n    x.hash = '';\n    const out = x.protocol + '//' + x.hostname.toLowerCase() + x.pathname + (x.search || '');\n    return out.replace(/\\/+$/, '').toLowerCase();\n  } catch (e) {\n    return String(u || '').trim().toLowerCase().replace(/\\/+$/, '');\n  }\n}\nconst existing = {};\nfor (const p of processed) existing[normUrl(p.post_url)] = 1;\nconst backlogOk = String(settings.backlog_complete || '').toLowerCase() === 'true';\nconst isFirstRun = processed.length === 0 || backlogOk === false;\nconst capRaw = isFirstRun ? settings.max_pages_first_run : settings.max_pages_daily_run;\nconst cap = parseInt(capRaw, 10);\nif (isNaN(cap) || cap < 1) {\n  throw new Error('Invalid max_pages value: ' + String(capRaw));\n}\nconst timeoutS = parseInt(settings.http_timeout_s, 10);\nconst timeoutMs = (isNaN(timeoutS) ? 30 : timeoutS) * 1000;\nconst base = String(settings.source_url || '').trim().replace(/\\/+$/, '');\nif (!base) throw new Error('source_url is empty in Settings');\nconst pages = [];\nfor (let n = 1; n <= cap; n++) {\n  pages.push({ json: {\n    page: n,\n    url: n === 1 ? base + '/' : base + '/page/' + n + '/',\n    http_timeout_ms: timeoutMs,\n    max_pages: cap\n  } });\n}\nconst s = $getWorkflowStaticData('global');\ns.run = {\n  is_first_run: isFirstRun,\n  cap: cap,\n  pages_fetched: 0,\n  duplicates_skipped: 0,\n  positions: 0,\n  needs_review: 0,\n  posts_processed: 0,\n  posts_failed: 0,\n  zero_positions: 0,\n  skipped_gone: 0,\n  orphan_buttons: 0,\n  stop_reason: '',\n  blocked: false,\n  clean_backlog: true,\n  fetched_posts: 0,\n  failed_urls: []\n};\ns.existing = existing;\ns.settings = {\n  source_url: base,\n  total_positions_all_time: settings.total_positions_all_time,\n  total_posts_processed: settings.total_posts_processed,\n  backlog_complete: settings.backlog_complete\n};\ns.pending = [];\ns.seen = {};\nreturn pages;"
+      }
+    },
+    {
+      "id": "c5b4765f-ce5e-4609-a990-d8ed7c0bfdeb",
+      "name": "Filter New Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst run = s.run || {};\nconst existing = s.existing || {};\nconst out = [];\nlet dropped = 0;\nfor (const u of (s.pending || [])) {\n  if (existing[u]) { dropped += 1; continue; }\n  out.push({ json: { post_url: u, http_timeout_ms: 30000 } });\n}\nrun.duplicates_skipped = (run.duplicates_skipped || 0) + dropped;\nrun.fetched_posts = (run.fetched_posts || 0) + out.length;\ns.pending = [];\nif (out.length === 0) {\n  return [{ json: { post_url: '', noop: true, http_timeout_ms: 30000 } }];\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "8dd84409-a011-4894-a241-e51d8f48dfee",
+      "name": "Aggregate Stats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst run = s.run || {};\nconst prev = s.settings || {};\nconst prevPos = parseInt(String(prev.total_positions_all_time || '0'), 10) || 0;\nconst prevPosts = parseInt(String(prev.total_posts_processed || '0'), 10) || 0;\nconst newPositions = run.positions || 0;\nconst newPosts = run.posts_processed || 0;\nconst failed = run.posts_failed || 0;\nconst dupes = run.duplicates_skipped || 0;\nconst review = run.needs_review || 0;\nconst fetched = run.fetched_posts || 0;\nlet status = 'success';\nif (run.blocked) status = 'failed';\nelse if (fetched > 0 && newPositions === 0) status = 'failed';\nelse if (failed > 0) status = 'partial';\nelse if (run.clean_backlog === false && fetched === 0) status = 'failed';\nconst lastRun = $now.setZone('Africa/Lagos').toFormat('yyyy-MM-dd HH:mm:ss') + ' Africa/Lagos';\nconst backlogPrev = String(prev.backlog_complete || '').toLowerCase() === 'true';\nlet backlog = backlogPrev ? 'true' : 'false';\nif (run.is_first_run && run.clean_backlog && run.stop_reason) backlog = 'true';\nconst vals = [\n  { key: 'last_run', value: lastRun },\n  { key: 'last_run_status', value: status },\n  { key: 'new_positions_last_run', value: String(newPositions) },\n  { key: 'new_posts_last_run', value: String(newPosts) },\n  { key: 'posts_failed_last_run', value: String(failed) },\n  { key: 'duplicates_skipped_last_run', value: String(dupes) },\n  { key: 'posts_flagged_for_review_last_run', value: String(review) },\n  { key: 'discovery_stop_reason', value: String(run.stop_reason || '') },\n  { key: 'total_positions_all_time', value: String(prevPos + newPositions) },\n  { key: 'total_posts_processed', value: String(prevPosts + newPosts) },\n  { key: 'backlog_complete', value: backlog }\n];\nreturn vals.map(function (v) { return { json: v }; });"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "95f335ce-ea4d-42fd-8e04-52b384cff321",
+      "name": "Update Settings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3500,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Settings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "key"
+          ],
+          "value": {
+            "key": "={{ $json.key }}",
+            "value": "={{ $json.value }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value",
+              "displayName": "value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "b3d30f57-d12f-42d1-af6e-3a08ea8baece",
+      "name": "Log Complete",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3720,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst run = s.run || {};\nconst summary = 'Remote Job Tracker run: pages=' + (run.pages_fetched || 0) +\n  ' posts_processed=' + (run.posts_processed || 0) +\n  ' positions=' + (run.positions || 0) +\n  ' needs_review=' + (run.needs_review || 0) +\n  ' duplicates_skipped=' + (run.duplicates_skipped || 0) +\n  ' posts_failed=' + (run.posts_failed || 0) +\n  ' stop_reason=' + (run.stop_reason || 'none');\nreturn [{ json: { summary: summary, finished_at: $now.setZone('Africa/Lagos').toFormat('yyyy-MM-dd HH:mm:ss') + ' Africa/Lagos' } }];"
+      }
+    },
+    {
+      "id": "a1f3daf8-132d-4cbe-a985-ef9af80c062e",
+      "name": "Fetch Post Detail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2180,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.post_url || 'https://www.jobsregion.com/robots.txt' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "timeout": "={{ $json.http_timeout_ms }}",
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": false,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7cdb1f68-80b3-4535-abac-42e966c1410e",
+      "name": "Parse Positions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst run = s.run || {};\nrun.posts_processed = run.posts_processed || 0;\nrun.posts_failed = run.posts_failed || 0;\nrun.positions = run.positions || 0;\nrun.needs_review = run.needs_review || 0;\nrun.zero_positions = run.zero_positions || 0;\nrun.skipped_gone = run.skipped_gone || 0;\nrun.orphan_buttons = run.orphan_buttons || 0;\nrun.failed_urls = run.failed_urls || [];\nconst items = $input.all();\nif (items.length === 0) return [];\nconst it = items[0].json || {};\nlet postUrl = '';\ntry { postUrl = String($('Fetch Loop').item.json.post_url || ''); } catch (e) { postUrl = ''; }\nif (!postUrl && it.url) postUrl = String(it.url);\nif (!postUrl && it.error && it.error.url) postUrl = String(it.error.url);\nif (!postUrl) return [];\nfunction httpStatusParse(it) {\n  let st = Number(it.statusCode || 0);\n  if (!st && it.error) {\n    if (it.error.statusCode) st = Number(it.error.statusCode) || 0;\n    else {\n      const msg = String(it.error.message || '');\n      const mm = msg.match(/\\b(403|404|410|429|\\d{3})\\b/);\n      if (mm && msg.toLowerCase().indexOf('status') > -1) st = Number(mm[1]) || 0;\n    }\n  }\n  return st;\n}\nconst status = httpStatusParse(it);\nif (status === 403 || status === 404 || status === 410) {\n  run.posts_processed += 1;\n  run.skipped_gone += 1;\n  return [{ json: { _kind: 'post', post_url: postUrl, post_title: '', post_position_count: 0, post_needs_review_count: 0, post_parse_notes: 'skipped_gone: http ' + status } }];\n}\nif (it.error || status >= 400 || (!it.data && status === 0)) {\n  run.posts_failed += 1;\n  run.failed_urls.push(postUrl);\n  return [];\n}\nif (status >= 400) {\n  run.posts_failed += 1;\n  run.failed_urls.push(postUrl);\n  return [];\n}\nlet raw = typeof it.data === 'string' ? it.data : '';\nif (!raw && typeof it.body === 'string') raw = it.body;\nif (!raw) {\n  run.posts_failed += 1;\n  run.failed_urls.push(postUrl);\n  return [];\n}\n\nfunction decodeEntities(t) {\n  return String(t || '')\n    .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCodePoint(parseInt(h, 16)); })\n    .replace(/&#(\\d+);/g, function (_, d) { return String.fromCodePoint(parseInt(d, 10)); })\n    .replace(/&nbsp;/gi, ' ')\n    .replace(/&amp;/gi, '&')\n    .replace(/&lt;/gi, '<')\n    .replace(/&gt;/gi, '>')\n    .replace(/&quot;/gi, '\"')\n    .replace(/&#039;|&apos;/gi, \"'\")\n    .replace(/&rsquo;|&lsquo;/gi, \"'\")\n    .replace(/&rdquo;|&ldquo;/gi, '\"')\n    .replace(/&ndash;/gi, '-')\n    .replace(/&mdash;/gi, '-')\n    .replace(/&hellip;/gi, '...')\n    .replace(/&[a-z]+;/gi, ' ');\n}\nfunction stripTags(t) {\n  return decodeEntities(String(t || '').replace(/<[^>]*>/g, ' ')).replace(/\\s+/g, ' ').trim();\n}\nfunction normText(t) {\n  return String(t || '').normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, ' ').replace(/\\s+/g, ' ').trim();\n}\nfunction blockText(t) {\n  let x = String(t || '');\n  x = x.replace(/<\\/(p|li|h[1-6]|div)>/gi, '\\n').replace(/<br\\s*\\/?>/gi, '\\n');\n  x = decodeEntities(x.replace(/<[^>]*>/g, ' '));\n  return x.split('\\n').map(function (l) { return l.replace(/[ \\t]+/g, ' ').trim(); }).filter(Boolean).join('\\n');\n}\nfunction normUrl(u) {\n  try {\n    const x = new URL(String(u).trim());\n    x.hash = '';\n    const out = x.protocol + '//' + x.hostname.toLowerCase() + x.pathname + (x.search || '');\n    return out.replace(/\\/+$/, '').toLowerCase();\n  } catch (e) {\n    return String(u || '').trim().toLowerCase().replace(/\\/+$/, '');\n  }\n}\nfunction cutElement(src, startIdx, tag) {\n  const re = new RegExp('<(\\\\/?)' + tag + '\\\\b[^>]*>', 'gi');\n  re.lastIndex = startIdx;\n  let depth = 0;\n  let m;\n  while ((m = re.exec(src)) !== null) {\n    if (m[1]) {\n      depth -= 1;\n      if (depth <= 0) return re.lastIndex;\n    } else {\n      depth += 1;\n    }\n  }\n  return src.length;\n}\nconst crypto = require('crypto');\nfunction hash16(a, b) {\n  return crypto.createHash('sha256').update(a + '|' + b, 'utf8').digest('hex').slice(0, 16);\n}\n\nconst h1m = raw.match(/<h1[^>]*>([\\s\\S]*?)<\\/h1>/i);\nconst h1Text = h1m ? stripTags(h1m[1]) : '';\nconst postTitle = h1Text;\nlet company = '';\nconst cm = h1Text.match(/Remote\\s+Jobs?\\s+at\\s+(.+?)(?:\\s*[\\u2013\\u2014-]\\s*.*|\\s+\\d+\\s*Positions?.*)?$/i);\nif (cm && cm[1]) company = cm[1].trim();\n\nlet html = raw\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<!--[\\s\\S]*?-->/g, ' ')\n  .replace(/<iframe[\\s\\S]*?<\\/iframe>/gi, ' ')\n  .replace(/<ins[^>]*adsbygoogle[\\s\\S]*?<\\/ins>/gi, ' ')\n  .replace(/<div[^>]*class=\"[^\"]*wp-block-spacer[^\"]*\"[^>]*>\\s*<\\/div>/gi, ' ');\n\nlet tocStart = html.indexOf('ez-toc-container');\nwhile (tocStart > -1) {\n  let divStart = html.lastIndexOf('<div', tocStart);\n  if (divStart < 0) divStart = tocStart;\n  const divEnd = cutElement(html, divStart, 'div');\n  html = html.slice(0, divStart) + ' ' + html.slice(divEnd);\n  tocStart = html.indexOf('ez-toc-container');\n}\nlet jobsrStart = html.indexOf('id=\"jobsr-');\nwhile (jobsrStart > -1) {\n  let divStart = html.lastIndexOf('<div', jobsrStart);\n  if (divStart < 0) break;\n  const divEnd = cutElement(html, divStart, 'div');\n  html = html.slice(0, divStart) + ' ' + html.slice(divEnd);\n  jobsrStart = html.indexOf('id=\"jobsr-');\n}\nconst tocPresent = raw.indexOf('ez-toc') > -1;\n\nlet contentStart = html.indexOf('td-post-content');\nif (contentStart < 0) contentStart = html.indexOf('entry-content');\nlet content = html;\nlet contentEnd = html.length;\nif (contentStart > -1) {\n  const divStart = html.lastIndexOf('<div', contentStart);\n  contentStart = divStart > -1 ? divStart : contentStart;\n  contentEnd = cutElement(html, contentStart, 'div');\n  content = html.slice(contentStart, contentEnd);\n}\n\nconst h3re = /<h3\\b[^>]*>([\\s\\S]*?)<\\/h3>/gi;\nconst heads = [];\nlet hm;\nwhile ((hm = h3re.exec(content)) !== null) {\n  const text = stripTags(hm[1]).replace(/:\\s*$/, '').trim();\n  heads.push({ start: hm.index, end: h3re.lastIndex, text: text });\n}\n\nfunction isPositionHeading(idx) {\n  const head = heads[idx];\n  const sliceStart = head.end;\n  const sliceEnd = idx + 1 < heads.length ? heads[idx + 1].start : content.length;\n  const slice = content.slice(sliceStart, sliceEnd);\n  let hasSpecs = false;\n  const ulRe = /<ul\\b[^>]*class=\"[^\"]*wp-block-list[^\"]*\"[^>]*>[\\s\\S]*?<\\/ul>/gi;\n  let um;\n  while ((um = ulRe.exec(slice)) !== null && !hasSpecs) {\n    const liRe = /<li\\b[^>]*>([\\s\\S]*?)<\\/li>/gi;\n    let lm;\n    while ((lm = liRe.exec(um[0])) !== null) {\n      if (/^(eligibility|category|location|type|job type)\\s*:/i.test(stripTags(lm[1]))) { hasSpecs = true; break; }\n    }\n  }\n  let hasDescH4 = false;\n  const h4Re = /<h4\\b[^>]*>([\\s\\S]*?)<\\/h4>/gi;\n  let h4m;\n  while ((h4m = h4Re.exec(slice)) !== null) {\n    const h = stripTags(h4m[1]).replace(/:\\s*$/, '').trim().toLowerCase();\n    if (/description|job purpose|key responsibilities/.test(h)) { hasDescH4 = true; break; }\n  }\n  let hasButton = false;\n  const btnRe = /<a\\b[^>]*class=\"[^\"]*wp-block-button__link[^\"]*\"[^>]*>([\\s\\S]{0,200}?)<\\/a>/gi;\n  let bm2;\n  while ((bm2 = btnRe.exec(slice)) !== null) {\n    if (/^\\s*APPLY\\s+HERE/i.test(stripTags(bm2[1]))) { hasButton = true; break; }\n  }\n  return { slice: slice, ok: hasSpecs || hasDescH4 || hasButton };\n}\n\nconst preHtml = heads.length ? content.slice(0, heads[0].start) : content;\nconst preText = blockText(preHtml);\n\nconst positions = [];\nfor (let i = 0; i < heads.length; i++) {\n  const t = heads[i].text;\n  if (!t) continue;\n  if (/^\\s*how\\s+to\\s+apply\\b/i.test(t.replace(/:\\s*$/, ''))) continue;\n  if (/^\\s*deadline\\b/i.test(t.replace(/:\\s*$/, ''))) continue;\n  const test = isPositionHeading(i);\n  if (!test.ok) continue;\n  positions.push({ title: t, slice: test.slice });\n}\n\nconst contentText = blockText(content);\nconst dlLine = contentText.match(/Deadline\\s*:\\s*([^\\n]+)/i);\nconst deadlineRaw = dlLine ? dlLine[1].trim() : '';\n\nfunction parseDeadline(txt) {\n  if (!txt) return { value: 'Not Specified', passed: false };\n  const raw0 = String(txt).trim();\n  if (/not\\s+specified/i.test(raw0)) return { value: 'Not Specified', passed: false };\n  const attempts = [];\n  const d1 = Date.parse(raw0);\n  if (!isNaN(d1)) attempts.push(new Date(d1));\n  const m2 = raw0.match(/(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]+)\\s*,?\\s*(\\d{4})/);\n  if (m2) { const d = new Date(m2[2] + ' ' + m2[1] + ', ' + m2[3]); if (!isNaN(d.getTime())) attempts.push(d); }\n  const m3 = raw0.match(/([A-Za-z]{3,9})\\.?\\s+(\\d{1,2}),?\\s*(\\d{4})/);\n  if (m3) { const d = new Date(m3[1] + ' ' + m3[2] + ', ' + m3[3]); if (!isNaN(d.getTime())) attempts.push(d); }\n  const m4 = raw0.match(/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m4) {\n    const day = parseInt(m4[1], 10);\n    const mon = parseInt(m4[2], 10);\n    const d = new Date(Date.UTC(parseInt(m4[3], 10), mon - 1, day));\n    if (!isNaN(d.getTime())) attempts.push(d);\n  }\n  if (!attempts.length) return { value: 'Not Specified', passed: false };\n  const chosen = attempts[0];\n  const iso = chosen.toISOString().slice(0, 10);\n  const today = $now.setZone('Africa/Lagos').toFormat('yyyy-MM-dd');\n  return { value: iso, passed: iso < today };\n}\nconst deadline = parseDeadline(deadlineRaw);\n\nconst btnReA = /<a\\b[^>]*href=\"([^\"]+)\"[^>]*class=\"[^\"]*wp-block-button__link[^\"]*\"[^>]*>([\\s\\S]*?)<\\/a>/gi;\nconst btnReB = /<a\\b[^>]*class=\"[^\"]*wp-block-button__link[^\"]*\"[^>]*href=\"([^\"]+)\"[^>]*>([\\s\\S]*?)<\\/a>/gi;\nconst buttons = [];\nfunction collectButtons(re) {\n  let bm;\n  re.lastIndex = 0;\n  while ((bm = re.exec(content)) !== null) {\n    const txt = stripTags(bm[2]);\n    if (!/^\\s*APPLY\\s+HERE/i.test(txt)) continue;\n    let label = txt.replace(/^\\s*APPLY\\s+HERE\\s*:?\\s*/i, '').replace(/:\\s*$/, '').trim();\n    buttons.push({ url: bm[1], label: normText(label) });\n  }\n}\ncollectButtons(btnReA);\ncollectButtons(btnReB);\nconst btnByLabel = {};\nconst labelsByUrl = {};\nfor (const b of buttons) {\n  btnByLabel[b.label] = btnByLabel[b.label] || [];\n  btnByLabel[b.label].push(b.url);\n  labelsByUrl[b.url] = labelsByUrl[b.url] || {};\n  labelsByUrl[b.url][b.label] = 1;\n}\n\nfunction hostInfo(url) {\n  let h = '';\n  let p = '';\n  try { const x = new URL(url); h = x.hostname.toLowerCase(); p = x.pathname.toLowerCase(); } catch (e) { return null; }\n  const formHosts = ['docs.google.com','forms.gle','forms.office.com','typeform.com','jotform.com','airtable.com'];\n  if (formHosts.indexOf(h) > -1) return { host: h, vendor: 'other', known: true, form: true };\n  if (h === 'jobs.ashbyhq.com') return { host: h, vendor: 'ashby', known: true, form: false };\n  if (/^([a-z0-9-]+\\.)*greenhouse\\.io$/.test(h)) return { host: h, vendor: 'greenhouse', known: true, form: false };\n  if (h === 'jobs.lever.co') return { host: h, vendor: 'lever', known: true, form: false };\n  if (/\\.myworkdayjobs\\.com$/.test(h)) return { host: h, vendor: 'workday', known: true, form: false };\n  if (/\\.oraclecloud\\.com$/.test(h)) return { host: h, vendor: 'oracle-hcm', known: true, form: false };\n  if (/\\.taleo\\.net$/.test(h)) return { host: h, vendor: 'taleo', known: true, form: false };\n  if (/\\.icims\\.com$/.test(h)) return { host: h, vendor: 'icims', known: true, form: false };\n  if (/\\.workable\\.com$/.test(h)) return { host: h, vendor: 'workable', known: true, form: false };\n  if (/\\.smartrecruiters\\.com$/.test(h)) return { host: h, vendor: 'smartrecruiters', known: true, form: false };\n  if (/\\.bamboohr\\.com$/.test(h)) return { host: h, vendor: 'bamboohr', known: true, form: false };\n  if (/^(careers|jobs|www|career)\\./.test(h) || /(^|\\/)careers(\\/|$)/.test(p) || /(^|\\/)jobs(\\/|$)/.test(p)) return { host: h, vendor: 'first-party', known: true, form: false };\n  return { host: h, vendor: 'other', known: false, form: false };\n}\nfunction tenantOk(url, companyName) {\n  let tenant = '';\n  try {\n    const x = new URL(url);\n    const host = x.hostname.toLowerCase();\n    const seg = x.pathname.split('/').filter(Boolean).map(function (q) { return q.toLowerCase(); });\n    const labels = host.split('.');\n    const seg0 = seg.length ? seg[0] : '';\n    if (host === 'jobs.ashbyhq.com' || host === 'jobs.lever.co') tenant = seg0 || labels[0];\n    else if (/greenhouse\\.io$/.test(host)) {\n      if (labels.length === 2 || labels[0] === 'boards' || labels[0] === 'job-boards' || labels[0] === 'jobs') tenant = seg0 || labels[0];\n      else tenant = labels[0];\n    }\n    else if (/workable\\.com$/.test(host)) {\n      if (labels[0] === 'apply' || labels[0] === 'jobs' || labels[0] === 'boards') tenant = seg0 || labels[0];\n      else tenant = labels[0];\n    }\n    else if (/smartrecruiters\\.com$/.test(host) || /ashbyhq\\.com$/.test(host)) {\n      if (labels[0] === 'jobs') tenant = seg0 || labels[0];\n      else tenant = labels[0];\n    }\n    else if (/first-party/.test('first-party') && (labels[0] === 'careers' || labels[0] === 'jobs' || labels[0] === 'www' || labels[0] === 'career')) {\n      tenant = labels[1] || labels[0];\n    }\n    else tenant = labels[0];\n  } catch (e) { return false; }\n  const comp = normText(companyName).replace(/[^\\p{L}\\p{N}]/gu, '');\n  const ten = tenant.replace(/[^a-z0-9]/g, '');\n  if (!comp || comp.length < 3 || !ten) return false;\n  if (ten.indexOf(comp) > -1 || comp.indexOf(ten) > -1) return true;\n  for (let i = 0; i + 5 <= ten.length; i++) {\n    if (comp.indexOf(ten.slice(i, i + 5)) > -1) return true;\n  }\n  return false;\n}\nfunction utmOk(url, companyName) {\n  try {\n    const x = new URL(url);\n    const src = x.searchParams.get('utm_source');\n    if (!src) return true;\n    const v = src.trim().toLowerCase();\n    const comp = normText(companyName).replace(/[^\\p{L}\\p{N}]/gu, '');\n    return v === 'jobsregion' || v === 'jobs-region' || (comp && v === comp);\n  } catch (e) {\n    return false;\n  }\n}\n\nfunction classifySection(heading) {\n  const h = heading.toLowerCase();\n  if (/description|job purpose|key responsibilities/.test(h)) return 'desc';\n  if (/offer|benefit|compensation|perks|working at|youll gain|you will gain/.test(h)) return 'offer';\n  if (/qualif|require|ideal|nice to have|prefer|about you|what youll own|what you will own|what you will do|what success looks like/.test(h)) return 'req';\n  return 'other';\n}\nfunction stripSpecsAndButtons(slice) {\n  let x = slice;\n  const ulRe = /<ul\\b[^>]*class=\"[^\"]*wp-block-list[^\"]*\"[^>]*>[\\s\\S]*?<\\/ul>/gi;\n  let um;\n  let firstSpecsUl = '';\n  let specFound = false;\n  ulRe.lastIndex = 0;\n  while ((um = ulRe.exec(x)) !== null) {\n    const liRe = /<li\\b[^>]*>([\\s\\S]*?)<\\/li>/gi;\n    let lm;\n    let isSpecs = false;\n    while ((lm = liRe.exec(um[0])) !== null) {\n      if (/^(eligibility|category|location|type|job type)\\s*:/i.test(stripTags(lm[1]))) { isSpecs = true; break; }\n    }\n    if (isSpecs && !specFound) { firstSpecsUl = um[0]; specFound = true; }\n  }\n  if (specFound) x = x.replace(firstSpecsUl, ' ');\n  x = x.replace(/<div[^>]*class=\"[^\"]*wp-block-buttons[^\"]*\"[\\s\\S]*?<\\/div>/gi, ' ');\n  return { text: x, specsUl: firstSpecsUl };\n}\nfunction sectionText(slice) {\n  const h4re = /<h4\\b[^>]*>([\\s\\S]*?)<\\/h4>/gi;\n  const marks = [];\n  let m;\n  while ((m = h4re.exec(slice)) !== null) {\n    marks.push({ start: m.index, end: h4re.lastIndex, heading: stripTags(m[1]).replace(/:\\s*$/, '').trim() });\n  }\n  const desc = [];\n  const req = [];\n  let sawKnown = false;\n  for (let i = 0; i < marks.length; i++) {\n    const segEnd = i + 1 < marks.length ? marks[i + 1].start : slice.length;\n    const seg = slice.slice(marks[i].end, segEnd);\n    const kind = classifySection(marks[i].heading);\n    if (kind === 'desc') { desc.push(seg); sawKnown = true; }\n    else if (kind === 'req') { req.push(seg); sawKnown = true; }\n    else if (kind === 'offer') { sawKnown = true; }\n  }\n  let descText = desc.length ? blockText(desc.join('\\n')) : '';\n  let reqText = req.length ? blockText(req.join('\\n')) : '';\n  if (!sawKnown) descText = blockText(slice);\n  return { description: descText, requirements: reqText };\n}\n\nconst dateScraped = $now.setZone('Africa/Lagos').toFormat('yyyy-MM-dd');\nconst titleCount = {};\nconst rows = [];\nlet orphanUsed = {};\nfor (const pos of positions) {\n  let title = pos.title;\n  const nTitle0 = normText(title);\n  titleCount[nTitle0] = (titleCount[nTitle0] || 0) + 1;\n  let rowTitle = title;\n  let hashTitle = nTitle0;\n  if (titleCount[nTitle0] > 1) {\n    rowTitle = title + ' #' + titleCount[nTitle0];\n    hashTitle = normText(rowTitle);\n  }\n  const split = stripSpecsAndButtons(pos.slice);\n  const sec = sectionText(split.text);\n  let description = sec.description;\n  const requirements = sec.requirements;\n  if (rows.length === 0 && preText) {\n    description = preText + (description ? '\\n' + description : '');\n  }\n  const specs = split.specsUl;\n  let eligibility = '';\n  let category = '';\n  let salary = '';\n  let remoteStatus = 'unclear';\n  if (specs) {\n    const liRe = /<li\\b[^>]*>([\\s\\S]*?)<\\/li>/gi;\n    let lm;\n    while ((lm = liRe.exec(specs)) !== null) {\n      const liText = stripTags(lm[1]);\n      if (/^job\\s+alerts\\s*:/i.test(liText)) continue;\n      const kv = liText.match(/^([A-Za-z][A-Za-z ]{0,30})\\s*:\\s*([\\s\\S]*)$/);\n      if (!kv) continue;\n      const key = kv[1].trim().toLowerCase();\n      const val = kv[2].trim();\n      if (key === 'eligibility') eligibility = val;\n      else if (key === 'category') category = val;\n      else if (key === 'salary') salary = val;\n      else if (key === 'type' || key === 'job type' || key === 'location') {\n        const low = val.toLowerCase();\n        if (/hybrid/.test(low)) remoteStatus = 'hybrid';\n        else if (/on-?site|in[ -]office|in office/.test(low)) remoteStatus = 'onsite';\n        else if (/remote/.test(low) && remoteStatus !== 'hybrid' && remoteStatus !== 'onsite') remoteStatus = 'remote';\n      }\n    }\n  }\n  let notes = [];\n  const bodyText = description + '\\n' + requirements + '\\n' + blockText(split.text);\n  const dg = bodyText.match(/(work|role|position|job)[^.]{0,40}(hybrid|on-site|onsite|in-office|in office|return to office)/i)\n    || bodyText.match(/(hybrid|on-site|onsite|in-office|in office|return to office)[^.]{0,40}(work|role|position|job)/i);\n  if (dg) {\n    const near = (bodyText.slice(Math.max(0, dg.index - 40), dg.index + dg[0].length + 40) || '').toLowerCase();\n    const productTrap = /hybrid/.test(near) && /product|cloud|deployment|go-to-market/.test(near);\n    if (!productTrap) {\n      remoteStatus = /on-?site|in[ -]office|in office/i.test(dg[0]) ? 'onsite' : 'hybrid';\n      notes.push('Remote downgrade: ' + dg[0].trim());\n    }\n  }\n  if (salary) notes.push('Salary: ' + salary);\n  if (deadline.passed) notes.push('deadline_passed');\n  let applyLink = '';\n  let vendor = '';\n  let confidence = 'high';\n  const nTitle = normText(rowTitle);\n  const candidates = btnByLabel[nTitle] || [];\n  if (candidates.length === 0) {\n    confidence = 'needs_review';\n    notes.push('no APPLY HERE button found');\n  } else {\n    const uniq = [];\n    for (const u of candidates) if (uniq.indexOf(u) === -1) uniq.push(u);\n    if (uniq.length > 1) {\n      confidence = 'needs_review';\n      notes.push('ambiguous_title_url');\n    } else {\n      const u = uniq[0];\n      orphanUsed[u] = 1;\n      const hi = hostInfo(u);\n      if (!hi || !hi.known) {\n        confidence = 'needs_review';\n        notes.push('unknown_host:' + (hi ? hi.host : 'invalid'));\n      } else if (Object.keys(labelsByUrl[u] || {}).length > 1) {\n        confidence = 'needs_review';\n        notes.push('ambiguous_title_url');\n      } else if (!hi.form && !tenantOk(u, company)) {\n        confidence = 'needs_review';\n        notes.push('tenant_mismatch:' + hi.host);\n      } else if (!utmOk(u, company)) {\n        confidence = 'needs_review';\n        notes.push('foreign_utm');\n      } else {\n        applyLink = u;\n        vendor = hi.vendor;\n      }\n    }\n  }\n  if (!company) {\n    confidence = 'needs_review';\n    notes.push('company_unparsed');\n  }\n  if (!applyLink && confidence !== 'needs_review') {\n    confidence = 'needs_review';\n    notes.push('link_unresolved');\n  }\n  const id = hash16(normUrl(postUrl), hashTitle);\n  const noteText = notes.join('; ').slice(0, 45000);\n  rows.push({\n    _kind: 'position',\n    id: id,\n    date_scraped: dateScraped,\n    source_post_url: postUrl,\n    company: company,\n    position_title: rowTitle,\n    remote_status: remoteStatus || 'unclear',\n    eligibility_notes: eligibility,\n    category: category,\n    deadline: deadline.value,\n    job_description: description,\n    requirements: requirements,\n    apply_link: applyLink,\n    ats_vendor: vendor || '',\n    apply_link_confidence: confidence,\n    status: 'new',\n    notes: noteText\n  });\n}\nlet orphanCount = 0;\nconst orphanTitles = [];\nfor (const b of buttons) {\n  if (!orphanUsed[b.url]) {\n    orphanCount += 1;\n    if (orphanTitles.length < 8) orphanTitles.push(b.label);\n  }\n}\nfunction parseNotesFor(count, needs) {\n  const parts = [];\n  if (count === 0) parts.push('zero_positions: no qualifying h3 segments');\n  if (orphanCount > 0) parts.push('orphan_buttons:' + orphanCount + ' titles=[' + orphanTitles.join(' | ') + ']');\n  if (!tocPresent) parts.push('toc_absent: h3 order fallback');\n  return parts.join('; ');\n}\nconst needs = rows.filter(function (r) { return r.apply_link_confidence === 'needs_review'; }).length;\nconst pn = parseNotesFor(rows.length, needs);\nconst stamp = $now.setZone('Africa/Lagos').toFormat('yyyy-MM-dd HH:mm');\nfor (const r of rows) {\n  r.post_url = postUrl;\n  r.post_title = postTitle;\n  r.post_position_count = rows.length;\n  r.post_needs_review_count = needs;\n  r.post_parse_notes = pn;\n  r.post_stamp = stamp;\n}\nrun.positions += rows.length;\nrun.needs_review += needs;\nrun.posts_processed += 1;\nrun.orphan_buttons += orphanCount;\nif (rows.length === 0) run.zero_positions += 1;\nif (rows.length === 0) {\n  return [{ json: { _kind: 'post', post_url: postUrl, post_title: postTitle, post_position_count: 0, post_needs_review_count: 0, post_parse_notes: pn || 'zero_positions: no qualifying h3 segments', post_stamp: stamp } }];\n}\nreturn rows.map(function (r) { return { json: r }; });"
+      }
+    },
+    {
+      "id": "c8d52a0c-2439-464a-b904-e4cfbe8d7007",
+      "name": "Position Rows Only",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        2620,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json._kind }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "position"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "968af7d0-dadf-4920-b0ea-d0af0ad0e597",
+      "name": "Append Positions",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2840,
+        200
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "date_scraped": "={{ $json.date_scraped }}",
+            "source_post_url": "={{ $json.source_post_url }}",
+            "company": "={{ $json.company }}",
+            "position_title": "={{ $json.position_title }}",
+            "remote_status": "={{ $json.remote_status }}",
+            "eligibility_notes": "={{ $json.eligibility_notes }}",
+            "category": "={{ $json.category }}",
+            "deadline": "={{ $json.deadline }}",
+            "job_description": "={{ $json.job_description }}",
+            "requirements": "={{ $json.requirements }}",
+            "apply_link": "={{ $json.apply_link }}",
+            "ats_vendor": "={{ $json.ats_vendor }}",
+            "apply_link_confidence": "={{ $json.apply_link_confidence }}",
+            "status": "={{ $json.status }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date_scraped",
+              "displayName": "date_scraped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_post_url",
+              "displayName": "source_post_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "position_title",
+              "displayName": "position_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "remote_status",
+              "displayName": "remote_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "eligibility_notes",
+              "displayName": "eligibility_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "deadline",
+              "displayName": "deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "job_description",
+              "displayName": "job_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "requirements",
+              "displayName": "requirements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "apply_link",
+              "displayName": "apply_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "ats_vendor",
+              "displayName": "ats_vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "apply_link_confidence",
+              "displayName": "apply_link_confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "3271837c-23f2-44bc-be55-1a505ef5cc1e",
+      "name": "Fetch Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1960,
+        300
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "90480bda-b38e-418b-bc2c-bae133b51ecb",
+      "name": "Fetch Listing Page N",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "timeout": "={{ $json.http_timeout_ms }}",
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": false,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b86bbf03-4396-461f-9c88-e19c1b44014f",
+      "name": "Extract Post Links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst run = s.run || {};\nconst base = (s.settings && s.settings.source_url) || 'https://www.jobsregion.com/category/job/remote-job/';\nlet hostBase = 'www.jobsregion.com';\ntry { hostBase = new URL(base).hostname.toLowerCase(); } catch (e) {}\nfunction normUrl(u) {\n try {\n const x = new URL(String(u).trim());\n x.hash = '';\n const out = x.protocol + '//' + x.hostname.toLowerCase() + x.pathname + (x.search || '');\n return out.replace(/\\/+$/, '').toLowerCase();\n } catch (e) {\n return String(u || '').trim().toLowerCase().replace(/\\/+$/, '');\n }\n}\nfunction httpStatus(it) {\n if (it == null) return 0;\n let st = Number(it.statusCode || 0);\n if (!st && it.error) {\n  if (it.error.statusCode) st = Number(it.error.statusCode) || 0;\n  else {\n   const msg = String(it.error.message || '');\n   const mm = msg.match(/\\b(403|404|410|429|\\d{3})\\b/);\n   if (mm && msg.toLowerCase().indexOf('status') > -1) st = Number(mm[1]) || 0;\n  }\n }\n if (!st && it.status) st = Number(it.status) || 0;\n return st;\n}\nconst items = $input.all();\nconst it = items.length ? (items[0].json || {}) : {};\nlet html = '';\nif (typeof it.data === 'string') html = it.data;\nelse if (typeof it.body === 'string') html = it.body;\nconst status = httpStatus(it);\nconst pageNo = (run.pages_fetched || 0) + 1;\nif (status === 404 || status === 410) {\n if (!run.stop_reason) run.stop_reason = '404 on page ' + pageNo;\n} else if (status === 403) {\n run.blocked = true;\n run.stop_reason = 'blocked_discovery';\n} else if (status !== 200 || !html) {\n run.clean_backlog = false;\n if (!run.stop_reason) run.stop_reason = 'listing_error page ' + pageNo + ' status ' + status;\n}\nconst deny = ['/category/','/tag/','/author/','/page/','/feed/','/wp-'];\nconst links = [];\nif (html) {\n let scope = html;\n const marker = scope.indexOf('tdi_98');\n if (marker > -1) {\n  const endIdx = scope.indexOf('td_block_wrap', marker + 100);\n  if (endIdx > marker) scope = scope.slice(marker, endIdx);\n  else scope = scope.slice(marker);\n }\n const re = /<h3[^>]*class=\"[^\"]*entry-title[^\"]*\"[^>]*>[\\s\\S]{0,900}?<a[^>]*href=\"([^\"]+)\"/gi;\n let m;\n while ((m = re.exec(scope)) !== null) {\n let u;\n try { u = new URL(m[1], base); } catch (e) { continue; }\n if (u.hostname.toLowerCase() !== hostBase) continue;\n const p = u.pathname.toLowerCase();\n if (p === '/' || p === '') continue;\n let denied = false;\n for (const d of deny) { if (p.indexOf(d) === 0) { denied = true; break; } }\n if (denied) continue;\n if (p.indexOf('xmlrpc') > -1) continue;\n links.push(normUrl(u.href));\n }\n}\nif (links.length === 0 && status === 200 && html) {\n if (!run.stop_reason) run.stop_reason = 'zero_links on page ' + pageNo;\n}\nlet added = 0;\nfor (const u of links) {\n if (s.seen && s.seen[u]) continue;\n s.seen = s.seen || {};\n s.seen[u] = 1;\n s.pending = s.pending || [];\n s.pending.push(u);\n added += 1;\n}\nrun.pages_fetched = pageNo;\nreturn [{ json: { page: pageNo, status: status, links_found: links.length, new_links: added } }];"
+      }
+    },
+    {
+      "id": "2cc5f336-5fe4-4644-aa0d-9c7718925423",
+      "name": "Pace Listing",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1630,
+        440
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "webhookId": "ceff8f93-b5fb-483e-b2cf-f29d524a08ed"
+    },
+    {
+      "id": "0bd94574-ad5c-499d-8b44-b0f7643e03d6",
+      "name": "Discovery Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1080,
+        300
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "af9e6989-9e2e-4fb9-bc51-0a57a300b756",
+      "name": "Append Processed Post",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3060,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Processed Posts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_url": "={{ $json.post_url }}",
+            "post_title": "={{ $json.post_title }}",
+            "date_first_scraped": "={{ $json.post_stamp }}",
+            "last_checked": "={{ $json.post_stamp }}",
+            "position_count": "={{ $json.post_position_count }}",
+            "needs_review_count": "={{ $json.post_needs_review_count }}",
+            "parse_notes": "={{ $json.post_parse_notes }}"
+          },
+          "schema": [
+            {
+              "id": "post_url",
+              "displayName": "post_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_title",
+              "displayName": "post_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "date_first_scraped",
+              "displayName": "date_first_scraped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_checked",
+              "displayName": "last_checked",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "position_count",
+              "displayName": "position_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "needs_review_count",
+              "displayName": "needs_review_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "parse_notes",
+              "displayName": "parse_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "0e7fa25b-82b1-4224-8f37-cd0cecbb2a7c",
+      "name": "Pace Posts",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2290,
+        440
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "webhookId": "b742f925-b8b6-474c-b253-482f2e3c0ed1"
+    }
+  ],
+  "connections": {
+    "Daily 06:00": {
+      "main": [
+        [
+          {
+            "node": "Read Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Processed Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Processed Posts": {
+      "main": [
+        [
+          {
+            "node": "Read Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Config": {
+      "main": [
+        [
+          {
+            "node": "Discovery Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter New Posts": {
+      "main": [
+        [
+          {
+            "node": "Fetch Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Stats": {
+      "main": [
+        [
+          {
+            "node": "Update Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Settings": {
+      "main": [
+        [
+          {
+            "node": "Log Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Post Detail": {
+      "main": [
+        [
+          {
+            "node": "Parse Positions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pace Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Positions": {
+      "main": [
+        [
+          {
+            "node": "Position Rows Only",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append Processed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Position Rows Only": {
+      "main": [
+        [
+          {
+            "node": "Append Positions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Loop": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Stats",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Post Detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Listing Page N": {
+      "main": [
+        [
+          {
+            "node": "Extract Post Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Post Links": {
+      "main": [
+        [
+          {
+            "node": "Pace Listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pace Listing": {
+      "main": [
+        [
+          {
+            "node": "Discovery Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discovery Loop": {
+      "main": [
+        [
+          {
+            "node": "Filter New Posts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Listing Page N",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pace Posts": {
+      "main": [
+        [
+          {
+            "node": "Fetch Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "timezone": "Africa/Lagos"
+  },
+  "staticData": {},
+  "pinData": {},
+  "meta": {},
+  "tags": []
+}

@@ -1,0 +1,7 @@
+# prompt.txt — standing inbox
+
+Ayodele pastes n8n node JSON and test notes here. Agents read this file rather than asking for a retype.
+
+---
+
+(empty — nothing pasted yet)

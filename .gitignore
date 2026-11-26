@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+claude_history.pdf
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+dist/
+*.log
