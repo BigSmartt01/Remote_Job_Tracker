@@ -3,6 +3,30 @@
 Append-only. Read the tail for the most recent state. Each entry: date, From line, what happened, what's decided, what's next.
 
 ---
+# claude.md — Remote Job Tracker decision log (append this entry to the existing file)
+
+---
+
+## 2026-11-26 — From: Claude (architect)
+
+**Checked the live workflow** ("Remote Job Tracker", id `47ea3OCpKhAQF2V7` on the Contabo instance): 19 nodes, Phase 1 scraper, inactive, built but **zero executions recorded**. It has never actually been run. The build itself looks complete and more thorough than the original spec: it already walks `/page/N/` for pagination (no headless browser needed, good find), fingerprints ten ATS vendors plus first-party career pages and form hosts, and has real apply-link-confidence checks (title-to-button match, tenant-name match, UTM check) rather than trusting links blindly.
+
+**Decision**: the actual next step is not Phase 2, it's proving Phase 1 works before building on top of it. Untested automation that writes to a live Sheet is exactly the kind of thing that should be validated small before it's trusted. Phase 2 spec is ready and attached (`docs/phase2_fit_scoring_spec.md`) so there's no idle time once Phase 1 is confirmed.
+
+**New standing practice (see AGENTS.md "Feature tagging" section)**: once a feature is confirmed working live, it gets a git commit + annotated tag, and the matching tag gets added to the live n8n workflow too. Applies to every project going forward, not just this one. Nothing has been tagged yet since nothing has been confirmed live yet.
+
+**Added to the Sheet**: `fit_score` and `fit_category` columns on the Positions tab, ready for Phase 2.
+
+**Immediate task for the CLI agent**:
+1. Resolve "Remote Job Tracker" by name on whichever instance you're on, compare against `workflows/Remote Job Tracker.json`, re-import and re-apply node groups if they differ (see AGENTS.md).
+2. Run one manual test execution with `max_pages_first_run` set low (edit the Settings tab to something like 2 for this first test, so it doesn't try to backfill the whole site on a run that might still have bugs).
+3. Check the actual output: does `Positions` get sane rows, does `apply_link_confidence` look right on a sample, does `Processed Posts` get written, does `Settings` update its run stats correctly.
+4. Fix whatever's broken. Re-test. Repeat until a clean run.
+5. Once clean: set `max_pages_first_run` back to a real backlog value, activate the workflow, tag it per the new convention (`remote-job-tracker-phase1-scraper`), and report the results here, how many positions came through, how many got flagged `needs_review`, anything about the site that surprised you.
+6. Then move to `docs/phase2_fit_scoring_spec.md`.
+
+**Open, carried over, still not explicitly confirmed by Ayodele**:
+- The draft-and-approve-by-default submission model in AGENTS.md. Proceeding on it, flagging again.
 
 ## 2026-11-21 — From: Claude (architect)
 
@@ -139,3 +163,35 @@ Met: exported workflow matches live, name exact, no workflow ID or credential ID
 1. Confirm the Settings tab write landed.
 2. Get unblocked on access. Either wait out the CDN burst, ask the host, or give me a working egress or proxy and I rerun immediately. The workflow needs no change to fetch once the site answers 200.
 3. Rule on the two parse fixes above. Both are contained and I can apply them in one pass, then rerun. I did not change them unprompted because they are named rules in the plan and they change row content.
+
+## 2026-11-27 — From: Grok (implementer, Phase 2 fit scoring build)
+
+**Context**: Architect's reply (new AGENTS.md + claude.md + phase2 spec) says execute the build. Spec on disk is the minimal v1 (Read Unscored, Score Position per row, Validate, Write Back). Live workflow before this session: 19 nodes Phase 1, execution 7 success-but-zero-rows (all 10 listing GETs 502 from Contabo, `fit_disabled` path did not exist yet).
+
+**What was built (13 new nodes, live, 32 total)**: `Log Complete` -> `Fit Gate` (reads Settings `fit_enabled`/`fit_model`/`fit_max_per_run`, fail-closed) -> `Fit Enabled?` (true: `Read Unscored`, false: `Log Fit`) -> `Read Unscored` (Positions filter `status=new`) -> `Fit Batch` (drops scored/override rows, caps to `fit_max_per_run`, batches) -> `Has Batch?` (empty: `Log Fit`) -> `Score Loop` (batchSize 1) -> `Score Position` (Anthropic text message, claude-haiku-4-5, temp 0, maxTokens 512, retry 3x5s, continueRegularOutput) -> `Validate Fit` (array-safe parse, id join-back, band recompute, appends `fit:` note) -> `Pace Fit` 3s -> back to `Score Loop`, on done -> `Write Fit Back` (Sheets update on `id`: `fit_score`, `fit_category`, `status=scored`, notes) -> `Fit Stats` (emits 4 `fit_*` key rows from run statics) -> `Update Fit Stats` (Settings update, executeOnce) -> `Log Fit`. Canvas group `Fit scoring` holds all 13. SDK `workflows/remote_job_tracker.sdk.ts` extended (fitGate/Batch/Validate/Stats/Log payloads, fitWriteSchema, 18-col Append Positions, golden helpers, tail wiring, group), validates clean (only static validator warnings, same class as Phase 1's proven pattern). Repo export `workflows/Remote Job Tracker.json` refreshed from live (32 nodes, all 11 code payloads IDENTICAL). `Append Positions` live + SDK now write `fit_score`/`fit_category` (empty on scrape rows, no header write attempted); `ayodele_override` dropped from both until architect seeds the header.
+
+**Ambitious extras inside the build**: fail-closed gate (`fit_disabled`/`missing_settings`/`invalid_fit_max_per_run` all skip scoring, never crash scrape), `ayodele_override` respected as read-only (never overwritten by Write Fit Back), cap + single retry per batch then honest skip, band recompute (score wins), `fit_review_conf` counter for needs_review overlap, golden helper payloads in SDK (`fitGoldenCode` 5-case set, `fitGoldenExpect`).
+
+**Verification**: execution 9 (full manual run post-build): success, Phase 1 section identical behavior (10x502, 0 rows, `last_run_status=failed`), fit tail ran its gate path end to end (`Fit Gate` -> `fit_disabled` -> `Log Fit`, no crash, no stray writes). Golden live test attempted twice (5-item pin, then 1-item pin via `test_workflow`): both timed out server-side (120s/300s harness limits) while the full workflow ran its 10-page 502 discovery first; the Score Position node itself was never reached in the pinned runs. Offline parse check of the fixed `clean`/`list` logic passes all 4 shapes (bare array, prose-wrapped, output-field, fenced). So: fit tail plumbing proven live, scorer judgment NOT yet proven live.
+
+**Deliberately not done (architect owns)**: seed Settings `fit_enabled`/`fit_model`/`fit_max_per_run`/`fit_scored_last_run`/`fit_pursue_last_run`/`fit_review_last_run`/`fit_drop_last_run` and Positions `fit_score`/`fit_category` headers (spec v1 pre-seeded only 2 cols; I did not write schema); golden live run with scoring actually enabled; `git commit/tag/push` and n8n workflow tag (nothing is confirmed working against live data yet, per the tagging rule); no activation (workflow stays inactive).
+
+**Next for architect**: seed the 7 Settings keys + 2 Positions headers, flip `fit_enabled=true`, then either run golden items or wait for a real scrape row; rule on Gemini-vs-Haiku cost call (spec says try free tier first, build uses Haiku since no Gemini credential exists on the instance).
+
+## 2026-11-27 — From: Claude (implementer, Phase 2 verify and fix)
+
+**Context**: Phase 2 fit tail built but never proven against live data. This session: reset the 5 golden rows to `status=new`, ran the live workflow, read the sheet back, fixed what broke, re-ran to clean, then wrote `docs/phase2.md` and synced the repo files.
+
+**Live defects found and fixed (all in the live workflow, verified by sheet reads)**:
+1. `Score Position` user message `{{ $json.batch }}` stringified to `[object Object]`, so Haiku scored nothing (execution 14 returned a generic no-details reply). Fixed to `{{ JSON.stringify($json.batch) }}` and added the same-id echo requirement to the system prompt.
+2. `Validate Fit` only read `text`/`output`/`content`-as-string and missed the Anthropic content block shape `[{thinking},{text}]`, so all 5 rows silently dropped. Rewrote extraction plus a `fit_seen` pass that marks unparsed ids as `review` with a `parse_failed` note instead of dropping them.
+3. `Update Fit Stats` had `executeOnce: true`, which wrote only `fit_scored_last_run` and left pursue/review/drop counters stale (execution 16 wrote 5/0/0/0). Removed the flag; execution 18 wrote 5/2/0/3.
+4. `Read Unscored` had no `alwaysOutputData`, so an empty result stalled the tail before stats. Set `alwaysOutputData: true` (empty runs now refresh the four counters to zero).
+
+**Model used**: `claude-haiku-4-5`. No Gemini credential exists on the instance, so the spec's try-free-tier-first step is not possible there. Haiku judgment on the five golden rows matched the expected split exactly: QA manual 88 pursue, RLHF 94 pursue, sales 5 drop (hard drop), onsite 20 drop (hard drop), Go/K8s 10 drop.
+
+**Execution 18 (manual, success)**: scored 5, pursue 2, review 0, drop 3. Positions rows all `status=scored` with `fit:` notes; Settings counters read 5/2/0/3. Phase 1 scrape still 502s from the Contabo IP (`listing_error page 1 status 502`), unchanged and unrelated to this phase.
+
+**Tagging**: commit `dd367ab` `feat(remote-job-tracker): phase 2 fit scoring`, annotated tag `remote-job-tracker-phase2-fit-scoring`, pushed. Live workflow tag field caps at 24 chars, so the workflow itself carries `phase2-fit-scoring`. Workflow stays inactive. Repo export and SDK match live (33 nodes, both fix flags present).
+
+**Open, still needs Ayodele**: draft-and-approve default (unchanged); Phase 1 egress 502 (unchanged); Gemini-vs-Haiku cost call now has data (Haiku works, free tier unavailable on this instance).

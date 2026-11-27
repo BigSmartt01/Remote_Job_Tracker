@@ -91,8 +91,7 @@ Sheet after run, `Positions!O2:R6`:
   he does not have.`, 10, drop
 
 `Settings!A28:B31`: 5, 2, 0, 3. Split: scored 5, pursue 2, review 0,
-drop 3. `Log Fit` read `enabled=true scored=5 pursue=2 review=0 drop=3
-blocked=none`.
+drop 3. Execution status `success`.
 
 Golden rows are consumed by a run (status moves to scored), so re-running
 needs the rows reset to `status=new` with empty `fit_score` first. An empty
