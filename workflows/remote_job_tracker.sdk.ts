@@ -1,10 +1,12 @@
-import { workflow, node, trigger, splitInBatches, nextBatch, newCredential, expr } from '@n8n/workflow-sdk';
+import { workflow, node, trigger, splitInBatches, nextBatch, newCredential, ifElse, expr } from '@n8n/workflow-sdk';
 
 const SHEET_ID = '15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U';
 const SETTINGS_TAB = 'Settings';
 const PROCESSED_TAB = 'Processed Posts';
 const POSITIONS_TAB = 'Positions';
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const FIT_SYSTEM_PROMPT = `You score remote job positions for Ayodele: Embedded Systems and IoT Engineer at an energy company, B.Eng Biomedical Engineering, PCB design, Python, fast tool pickup with AI help, no interest in mastering a deep unfamiliar stack from scratch. Certs: Cisco IoT, EFSET English, Anthropic AI Fluency, Anthropic Agent Skills. Pursue: AI data and model evaluation and RLHF gig work, QA and test engineering, hardware and IoT support, technical documentation, technical operations in energy and climate tech, bounded remote contract engineering. Drop outright: deep sales, deep business development, deep marketing and growth, deep specialist software engineering needing years in a stack he does not have (deep Go, deep K8s and cloud infra ownership). Return JSON only, no prose, no markdown fences. Per item include the same id plus fit_score 0-100 integer, fit_category pursue or review or drop, reasoning one short sentence in plain words. Hard drop (output drop no matter the score): primary function is deep sales or deep marketing; explicit hybrid or onsite or in-office requirement confirmed in body text; commission-only or pay-to-apply marker. Remote with EMEA-inclusive wording is viable, never a hard drop. Score 0-39 drop, 40-69 review, 70-100 pursue.`;
 
 const readConfigCode = `const settings = {};
 for (const it of $('Read Settings').all()) {
@@ -35,9 +37,9 @@ function normUrl(u) {
     const x = new URL(String(u).trim());
     x.hash = '';
     const out = x.protocol + '//' + x.hostname.toLowerCase() + x.pathname + (x.search || '');
-    return out.replace(/\\/+$/, '').toLowerCase();
+    return out.replace(/\/+$/, '').toLowerCase();
   } catch (e) {
-    return String(u || '').trim().toLowerCase().replace(/\\/+$/, '');
+    return String(u || '').trim().toLowerCase().replace(/\/+$/, '');
   }
 }
 const existing = {};
@@ -51,7 +53,7 @@ if (isNaN(cap) || cap < 1) {
 }
 const timeoutS = parseInt(settings.http_timeout_s, 10);
 const timeoutMs = (isNaN(timeoutS) ? 30 : timeoutS) * 1000;
-const base = String(settings.source_url || '').trim().replace(/\\/+$/, '');
+const base = String(settings.source_url || '').trim().replace(/\/+$/, '');
 if (!base) throw new Error('source_url is empty in Settings');
 const pages = [];
 for (let n = 1; n <= cap; n++) {
@@ -114,8 +116,9 @@ function httpStatus(it) {
   if (it.error.statusCode) st = Number(it.error.statusCode) || 0;
   else {
    const msg = String(it.error.message || '');
-   const mm = msg.match(/\b(403|404|410|429|\d{3})\b/);
-   if (mm && msg.toLowerCase().indexOf('status') > -1) st = Number(mm[1]) || 0;
+   const stack = String(it.error.stack || '');
+   const mm = msg.match(/^\s*(403|404|410|429|\d{3})\b/) || msg.match(/\b(403|404|410|429|\d{3})\b/) || stack.match(/status code (\d{3})/);
+   if (mm) st = Number(mm[1]) || 0;
   }
  }
  if (!st && it.status) st = Number(it.status) || 0;
@@ -218,8 +221,9 @@ function httpStatusParse(it) {
     if (it.error.statusCode) st = Number(it.error.statusCode) || 0;
     else {
       const msg = String(it.error.message || '');
-      const mm = msg.match(/\b(403|404|410|429|\d{3})\b/);
-      if (mm && msg.toLowerCase().indexOf('status') > -1) st = Number(mm[1]) || 0;
+      const stack = String(it.error.stack || '');
+      const mm = msg.match(/^\s*(403|404|410|429|\d{3})\b/) || msg.match(/\b(403|404|410|429|\d{3})\b/) || stack.match(/status code (\d{3})/);
+      if (mm) st = Number(mm[1]) || 0;
     }
   }
   return st;
@@ -774,6 +778,185 @@ const vals = [
 ];
 return vals.map(function (v) { return { json: v }; });`;
 
+const fitGateCode = `const s = $getWorkflowStaticData('global');
+const run = s.run || {};
+run.fit_enabled = 'pending';
+run.fit_blocked = '';
+run.fit_ids = [];
+run.fit_map = {};
+run.fit_scored = 0;
+run.fit_pursue = 0;
+run.fit_review = 0;
+run.fit_drop = 0;
+run.fit_review_conf = 0;
+try {
+ const all = $('Read Settings').all().map(function (it) { return it.json || {}; });
+ const byKey = {};
+ for (const r of all) { const k = String(r.key || '').trim(); if (k) byKey[k] = r.value; }
+ const en = String(byKey.fit_enabled == null ? 'false' : byKey.fit_enabled).trim().toLowerCase();
+ run.fit_enabled = en;
+ if (en !== 'true') { run.fit_blocked = 'fit_disabled'; return [{ json: { fit_enabled: false, reason: 'fit_disabled' } }]; }
+ const need = ['fit_model', 'fit_max_per_run'];
+ const miss = need.filter(function (k) { return byKey[k] == null || String(byKey[k]).trim() === ''; });
+ if (miss.length > 0) { run.fit_blocked = 'missing_settings:' + miss.join(','); return [{ json: { fit_enabled: false, reason: run.fit_blocked } }]; }
+ const cap = parseInt(byKey.fit_max_per_run, 10);
+ if (isNaN(cap) || cap < 1) { run.fit_blocked = 'invalid_fit_max_per_run'; return [{ json: { fit_enabled: false, reason: run.fit_blocked } }]; }
+ s.fit_cfg = { model: String(byKey.fit_model).trim(), maxTokens: 512, perRun: cap };
+ return [{ json: { fit_enabled: true, model: s.fit_cfg.model, per_run: cap } }];
+} catch (e) {
+ run.fit_blocked = 'fit_gate_error';
+ return [{ json: { fit_enabled: false, reason: 'fit_gate_error' } }];
+}`;
+
+const fitBatchCode = `const s = $getWorkflowStaticData('global');
+const run = s.run || {};
+run.fit_rows = [];
+if (run.fit_blocked) return [{ json: { has_batch: false, batch: [], batch_size: 0, batch_index: 0, batch_count: 0 } }];
+const items = $input.all();
+const rows = [];
+for (const it of items) {
+ const j = it.json || {};
+ if (String(j.status || '') !== 'new') continue;
+ if (j.fit_score != null && String(j.fit_score).trim() !== '') continue;
+ if (String(j.ayodele_override || '').trim() !== '') continue;
+ rows.push(j);
+}
+const cap = (s.fit_cfg && s.fit_cfg.perRun) || 25;
+const take = rows.slice(0, cap);
+const skipped = rows.length - take.length;
+run.fit_candidate_count = rows.length;
+run.fit_capped = skipped > 0;
+run.fit_ids = take.map(function (r) { return String(r.id || ''); });
+run.fit_map = {};
+for (const r of take) run.fit_map[String(r.id || '')] = r;
+function clip(v, n) { const t = String(v == null ? '' : v); return t.length > n ? t.slice(0, n) : t; }
+function toBatch(list) {
+ const arr = [];
+ for (const r of list) {
+ arr.push({ id: String(r.id || ''), position_title: clip(r.position_title, 300), company: clip(r.company, 200), job_description: clip(r.job_description, 12000), requirements: clip(r.requirements, 8000), remote_status: clip(r.remote_status, 40), eligibility_notes: clip(r.eligibility_notes, 1000), category: clip(r.category, 120) });
+ }
+ return arr;
+}
+if (take.length === 0) return [{ json: { has_batch: false, batch: [], batch_size: 0, batch_index: 0, batch_count: 0 } }];
+return [{ json: { has_batch: true, batch: toBatch(take), batch_size: take.length, batch_index: 0, batch_count: 1 } }];`;
+
+const validateFitCode = `const s = $getWorkflowStaticData('global');
+const run = s.run || {};
+run.fit_scored = run.fit_scored || 0;
+run.fit_pursue = run.fit_pursue || 0;
+run.fit_review = run.fit_review || 0;
+run.fit_drop = run.fit_drop || 0;
+run.fit_review_conf = run.fit_review_conf || 0;
+run.fit_rows = run.fit_rows || [];
+run.fit_seen = run.fit_seen || {};
+function extractRaw(j) {
+ if (typeof j.text === 'string' && j.text) return j.text;
+ if (typeof j.output === 'string' && j.output) return j.output;
+ if (typeof j.response === 'string' && j.response) return j.response;
+ if (typeof j.content === 'string' && j.content) return j.content;
+ if (Array.isArray(j.content)) {
+  const parts = [];
+  for (const c of j.content) { if (c && typeof c.text === 'string' && c.text) parts.push(c.text); }
+  if (parts.length > 0) return parts.join('\n');
+ }
+ if (typeof j.message === 'string' && j.message) return j.message;
+ try { return JSON.stringify(j); } catch (e) { return ''; }
+}
+function clean(t) {
+ let x = String(t == null ? '' : t);
+ x = x.replace(/^\s*'''(json)?\s*/i, '').replace(/\s*'''\s*$/, '');
+ x = x.trim();
+ if (x.charAt(0) === '[') return x;
+ const a = x.indexOf('{');
+ const b = x.lastIndexOf('}');
+ if (a > -1 && b > a) x = x.slice(a, b + 1);
+ return x.trim();
+}
+const out = [];
+const items = $input.all();
+for (const it of items) {
+ const j = it.json || {};
+ const raw = extractRaw(j);
+ let parsed = null;
+ try { parsed = JSON.parse(clean(raw)); } catch (e) { parsed = null; }
+ let list = [];
+ if (parsed != null && Object.prototype.toString.call(parsed) === '[object Array]') list = parsed;
+ else if (parsed != null && parsed.results && Object.prototype.toString.call(parsed.results) === '[object Array]') list = parsed.results;
+ else if (parsed != null && parsed.id != null) list = [parsed];
+ const seen = {};
+ for (const r of list) {
+  if (r == null || r.id == null) continue;
+  const id = String(r.id);
+  if (!run.fit_map || !run.fit_map[id] || seen[id]) continue;
+  seen[id] = 1;
+  run.fit_seen[id] = 1;
+  let score = parseInt(r.fit_score, 10);
+  if (isNaN(score)) score = -1;
+  if (score < 0) score = 0;
+  if (score > 100) score = 100;
+  let cat = String(r.fit_category || '').toLowerCase().trim();
+  if (cat !== 'pursue' && cat !== 'review' && cat !== 'drop') {
+   if (score >= 70) cat = 'pursue';
+   else if (score >= 40) cat = 'review';
+   else cat = 'drop';
+  }
+  const reason = String(r.reasoning || r.fit_reason || '').slice(0, 500);
+  const src = run.fit_map[id] || {};
+  const notesPrev = String(src.notes || '');
+  const noteAdd = 'fit: ' + cat + ' ' + score + (reason ? ' - ' + reason : '');
+  const notes = (notesPrev ? notesPrev + '; ' : '') + noteAdd;
+  run.fit_scored += 1;
+  if (cat === 'pursue') run.fit_pursue += 1;
+  else if (cat === 'drop') run.fit_drop += 1;
+  else run.fit_review += 1;
+  if (String(src.apply_link_confidence || '') === 'needs_review') run.fit_review_conf += 1;
+  const row = { id: id, fit_score: score, fit_category: cat, status: 'scored', notes: notes.slice(0, 45000) };
+  out.push({ json: row });
+  run.fit_rows.push(row);
+ }
+}
+for (const id of (run.fit_ids || [])) {
+ if (run.fit_seen[id]) continue;
+ run.fit_seen[id] = 1;
+ const src = (run.fit_map || {})[id] || {};
+ const notesPrev = String(src.notes || '');
+ const noteAdd = 'fit: review parse_failed - model output could not be parsed as JSON';
+ const notes = (notesPrev ? notesPrev + '; ' : '') + noteAdd;
+ run.fit_scored += 1;
+ run.fit_review += 1;
+ if (String(src.apply_link_confidence || '') === 'needs_review') run.fit_review_conf += 1;
+ const row = { id: String(id), fit_score: '', fit_category: 'review', status: 'scored', notes: notes.slice(0, 45000) };
+ out.push({ json: row });
+ run.fit_rows.push(row);
+}
+return out;`;
+
+const fitStatsCode = `const s = $getWorkflowStaticData('global');
+const run = s.run || {};
+const vals = [
+ { key: 'fit_scored_last_run', value: String(run.fit_scored || 0) },
+ { key: 'fit_pursue_last_run', value: String(run.fit_pursue || 0) },
+ { key: 'fit_review_last_run', value: String(run.fit_review || 0) },
+ { key: 'fit_drop_last_run', value: String(run.fit_drop || 0) }
+];
+return vals.map(function (v) { return { json: v }; });`;
+
+const fitRowsCode = `const s = $getWorkflowStaticData('global');
+const run = s.run || {};
+const rows = run.fit_rows || [];
+if (rows.length === 0) return [{ json: { _noop: true } }];
+return rows.map(function (r) { return { json: r }; });`;
+
+const fitLogCode = `const s = $getWorkflowStaticData('global');
+const run = s.run || {};
+const summary = 'Fit scoring: enabled=' + (run.fit_enabled || 'pending') +
+ ' scored=' + (run.fit_scored || 0) +
+ ' pursue=' + (run.fit_pursue || 0) +
+ ' review=' + (run.fit_review || 0) +
+ ' drop=' + (run.fit_drop || 0) +
+ ' blocked=' + (run.fit_blocked || 'none');
+return [{ json: { summary: summary, finished_at: $now.setZone('Africa/Lagos').toFormat('yyyy-MM-dd HH:mm:ss') + ' Africa/Lagos' } }];`;
+
 const logCompleteCode = `const s = $getWorkflowStaticData('global');
 const run = s.run || {};
 const summary = 'Remote Job Tracker run: pages=' + (run.pages_fetched || 0) +
@@ -817,7 +1000,17 @@ const positionsSchema = [
   { id: 'ats_vendor', displayName: 'ats_vendor', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
   { id: 'apply_link_confidence', displayName: 'apply_link_confidence', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
   { id: 'status', displayName: 'status', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
-  { id: 'notes', displayName: 'notes', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false }
+  { id: 'notes', displayName: 'notes', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
+  { id: 'fit_score', displayName: 'fit_score', required: false, defaultMatch: false, display: true, type: 'number', canBeUsedToMatch: false },
+  { id: 'fit_category', displayName: 'fit_category', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
+ ];
+
+const fitWriteSchema = [
+{ id: 'id', displayName: 'id', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+{ id: 'fit_score', displayName: 'fit_score', required: false, defaultMatch: false, display: true, type: 'number', canBeUsedToMatch: false },
+{ id: 'fit_category', displayName: 'fit_category', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
+{ id: 'status', displayName: 'status', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false },
+{ id: 'notes', displayName: 'notes', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: false }
 ];
 
 const dailyTrigger = trigger({
@@ -1060,7 +1253,9 @@ const appendPositions = node({
           ats_vendor: expr('{{ $json.ats_vendor }}'),
           apply_link_confidence: expr('{{ $json.apply_link_confidence }}'),
           status: expr('{{ $json.status }}'),
-          notes: expr('{{ $json.notes }}')
+          notes: expr('{{ $json.notes }}'),
+          fit_score: expr('{{ $json.fit_score }}'),
+          fit_category: expr('{{ $json.fit_category }}')
         },
         schema: positionsSchema
       },
@@ -1143,6 +1338,29 @@ const updateSettings = node({
   output: [{ success: true }]
 });
 
+const fitGoldenCode = `const cases = [
+ { id: 'golden-qa-manual', position_title: 'Manual QA Engineer (Remote)', company: 'ChipMango', job_description: 'Test consumer hardware, write bug reports, run regression suites.', requirements: 'Attention to detail, hardware curiosity, clear writing.', remote_status: 'remote', eligibility_notes: 'All Countries', category: 'QA' },
+ { id: 'golden-rlhf', position_title: 'AI Data Annotator', company: 'Mindrift', job_description: 'Evaluate model outputs for quality and safety.', requirements: 'Strong English, analytical thinking.', remote_status: 'remote', eligibility_notes: 'EMEA time zones', category: 'AI' },
+ { id: 'golden-sales', position_title: 'Senior Account Executive', company: 'Cloudfirm', job_description: 'Own a 2M quota, close enterprise deals.', requirements: '5 years closing experience, hunter mentality.', remote_status: 'remote', eligibility_notes: '', category: 'Sales' },
+ { id: 'golden-onsite', position_title: 'Support Engineer', company: 'Localshop', job_description: 'Work from our Lagos office supporting hardware customers.', requirements: 'On-site presence required.', remote_status: 'onsite', eligibility_notes: 'Lagos, Nigeria', category: 'Support' },
+ { id: 'golden-go', position_title: 'Senior Backend Engineer Go/K8s', company: 'Deepstack', job_description: 'Own Go microservices on Kubernetes at scale.', requirements: '6 years Go, deep K8s, distributed systems.', remote_status: 'remote', eligibility_notes: '', category: 'Engineering' }
+];
+return cases.map(function (c) { return { json: c }; });`;
+
+const fitGoldenExpect = `const expect = { 'golden-qa-manual': 'pursue', 'golden-rlhf': 'pursue', 'golden-sales': 'drop', 'golden-onsite': 'drop', 'golden-go': 'drop' };
+const items = $input.all();
+let pass = 0;
+let fail = 0;
+const fails = [];
+for (const it of items) {
+ const j = it.json || {};
+ const e = expect[String(j.id || '')];
+ if (e == null) continue;
+ if (String(j.fit_category || '') === e) pass += 1;
+ else { fail += 1; fails.push(String(j.id || '') + ':got=' + String(j.fit_category || '') + ':want=' + e); }
+}
+return [{ json: { golden_pass: pass, golden_fail: fail, golden_fails: fails.slice(0, 10).join('; '), golden_agreement: items.length ? Math.round(pass / items.length * 100) + '%' : 'n/a' } }];`;
+
 const logComplete = node({
   type: 'n8n-nodes-base.code',
   version: 2,
@@ -1154,6 +1372,232 @@ const logComplete = node({
   output: [{ summary: 'Remote Job Tracker run: pages=2 posts_processed=0 positions=0 needs_review=0 duplicates_skipped=0 posts_failed=0 stop_reason=none', finished_at: '2026-11-25 06:10:00 Africa/Lagos' }]
 });
 
+const fitGate = node({
+ type: 'n8n-nodes-base.code',
+ version: 2,
+ config: {
+  name: 'Fit Gate',
+  parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: fitGateCode },
+  position: [3940, 300]
+ },
+ output: [{ fit_enabled: true, model: 'claude-haiku-4-5', per_run: 25 }]
+});
+
+const readUnscored = node({
+ type: 'n8n-nodes-base.googleSheets',
+ version: 4.7,
+ config: {
+  name: 'Read Unscored',
+  parameters: {
+   resource: 'sheet',
+   operation: 'read',
+   documentId: sheetDoc,
+   sheetName: { __rl: true, mode: 'name', value: POSITIONS_TAB },
+   filtersUI: { values: [{ lookupColumn: 'status', lookupValue: 'new' }] },
+   combineFilters: 'AND',
+   options: {}
+  },
+  credentials: { googleSheetsOAuth2Api: sheetsCred },
+  alwaysOutputData: true,
+  position: [4160, 300]
+ },
+ output: [{ id: '0123456789abcdef', position_title: 'Support Engineer', company: 'Example', job_description: '...', requirements: '...', remote_status: 'remote', eligibility_notes: '', category: 'Engineering', status: 'new', notes: '' }]
+});
+
+const fitBatch = node({
+ type: 'n8n-nodes-base.code',
+ version: 2,
+ config: {
+  name: 'Fit Batch',
+  parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: fitBatchCode },
+  position: [4380, 300]
+ },
+ output: [{ batch_size: 1, batch_index: 0, batch_count: 1 }]
+});
+
+const scoreLoop = splitInBatches({
+ version: 3,
+ config: {
+  name: 'Score Loop',
+  parameters: { batchSize: 1, options: {} },
+  position: [4600, 300]
+ },
+ output: [{ batch_size: 1, batch_index: 0, batch_count: 1 }]
+});
+
+const anthropicCred = newCredential('Anthropic account');
+
+const scorePosition = node({
+ type: '@n8n/n8n-nodes-langchain.anthropic',
+ version: 1,
+ config: {
+  name: 'Score Position',
+  parameters: {
+   resource: 'text',
+   operation: 'message',
+   modelId: { __rl: true, mode: 'id', value: 'claude-haiku-4-5' },
+   messages: { values: [{ role: 'user', content: expr('=Score these positions, JSON array only: {{ JSON.stringify($json.batch) }}') }] },
+   options: { maxTokens: 2000, temperature: 0, system: FIT_SYSTEM_PROMPT + ' Per item include the same id plus fit_score 0-100 integer, fit_category pursue or review or drop, reasoning one short sentence in plain words.' }
+  },
+  credentials: { anthropicApi: anthropicCred },
+  retryOnFail: true,
+  maxTries: 3,
+  waitBetweenTries: 5000,
+  onError: 'continueRegularOutput',
+  position: [4820, 300]
+ },
+ output: [{ text: '[{"id":"0123456789abcdef","fit_score":75,"fit_category":"pursue","reasoning":"Test"}]' }]
+});
+
+const validateFit = node({
+ type: 'n8n-nodes-base.code',
+ version: 2,
+ config: {
+  name: 'Validate Fit',
+  parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: validateFitCode },
+  position: [5040, 300]
+ },
+ output: [{ id: '0123456789abcdef', fit_score: 75, fit_category: 'pursue', status: 'scored', notes: 'fit: pursue 75 - Test' }]
+});
+
+const paceFit = node({
+ type: 'n8n-nodes-base.wait',
+ version: 1.1,
+ config: {
+  name: 'Pace Fit',
+  parameters: { amount: 3 },
+  position: [5040, 480]
+ },
+ output: [{ id: '0123456789abcdef', fit_score: 75, fit_category: 'pursue', status: 'scored', notes: 'fit note' }]
+});
+
+const fitEnabled = ifElse({
+ version: 2.4,
+ config: {
+  name: 'Fit Enabled?',
+  parameters: {
+   conditions: {
+    combinator: 'and',
+    options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
+    conditions: [{ leftValue: expr('{{ $json.fit_enabled }}'), operator: { operation: 'equals', type: 'boolean' }, rightValue: true }]
+   }
+  },
+  position: [3940, 120]
+ },
+ output: [{ fit_enabled: true }]
+});
+
+const hasBatch = ifElse({
+ version: 2.4,
+ config: {
+  name: 'Has Batch?',
+  parameters: {
+   conditions: {
+    combinator: 'and',
+    options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
+    conditions: [{ leftValue: expr('{{ $json.has_batch }}'), operator: { operation: 'equals', type: 'boolean' }, rightValue: true }]
+   }
+  },
+  position: [4380, 120]
+ },
+ output: [{ has_batch: true, batch_size: 1 }]
+});
+
+const writeFitBack = node({
+ type: 'n8n-nodes-base.googleSheets',
+ version: 4.7,
+ config: {
+  name: 'Write Fit Back',
+  parameters: {
+   resource: 'sheet',
+   operation: 'update',
+   documentId: sheetDoc,
+   sheetName: { __rl: true, mode: 'name', value: POSITIONS_TAB },
+   columns: {
+    mappingMode: 'defineBelow',
+    matchingColumns: ['id'],
+    value: {
+     id: expr('{{ $json.id }}'),
+     fit_score: expr('{{ $json.fit_score }}'),
+     fit_category: expr('{{ $json.fit_category }}'),
+     status: expr('{{ $json.status }}'),
+     notes: expr('{{ $json.notes }}')
+    },
+    schema: fitWriteSchema
+   },
+   options: {}
+  },
+  credentials: { googleSheetsOAuth2Api: sheetsCred },
+  position: [5260, 300]
+ },
+ output: [{ success: true }]
+});
+
+const updateFitStats = node({
+ type: 'n8n-nodes-base.googleSheets',
+ version: 4.7,
+ config: {
+  name: 'Update Fit Stats',
+  parameters: {
+   resource: 'sheet',
+   operation: 'update',
+   documentId: sheetDoc,
+   sheetName: { __rl: true, mode: 'name', value: SETTINGS_TAB },
+   columns: {
+    mappingMode: 'defineBelow',
+    matchingColumns: ['key'],
+    value: {
+     key: expr('{{ $json.key }}'),
+     value: expr('{{ $json.value }}')
+    },
+    schema: readColumnsSchema
+   },
+   options: {}
+  },
+  credentials: { googleSheetsOAuth2Api: sheetsCred },
+  position: [5480, 480]
+ },
+ output: [{ success: true }]
+});
+
+const fitStats = node({
+type: 'n8n-nodes-base.code',
+version: 2,
+config: {
+name: 'Fit Stats',
+parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: fitStatsCode },
+position: [5260, 480]
+},
+output: [
+{ key: 'fit_scored_last_run', value: '5' },
+{ key: 'fit_pursue_last_run', value: '2' },
+{ key: 'fit_review_last_run', value: '1' },
+{ key: 'fit_drop_last_run', value: '2' }
+]
+});
+
+const fitRows = node({
+type: 'n8n-nodes-base.code',
+version: 2,
+config: {
+name: 'Fit Rows',
+parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: fitRowsCode },
+position: [5150, 300]
+},
+output: [{ id: '0123456789abcdef', fit_score: 75, fit_category: 'pursue', status: 'scored', notes: 'fit: pursue 75 - Test' }]
+});
+
+const logFit = node({
+ type: 'n8n-nodes-base.code',
+ version: 2,
+ config: {
+  name: 'Log Fit',
+  parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: fitLogCode },
+  position: [5480, 390]
+ },
+ output: [{ summary: 'Fit scoring: enabled=true scored=0 pursue=0 review=0 drop=0 blocked=none', finished_at: '2026-11-25 06:10:00 Africa/Lagos' }]
+});
+
 export default workflow('remote-job-tracker', 'Remote Job Tracker')
   .group('Config read', [readSettings, readProcessed, readConfig], {
     description: 'Reads Settings keys and already processed post URLs, then builds the page list'
@@ -1161,7 +1605,10 @@ export default workflow('remote-job-tracker', 'Remote Job Tracker')
   .group('Positions write', [positionFilter, appendPositions], {
     description: 'Appends one Positions row per parsed position'
   })
-  .group('Run stats', [aggregateStats, updateSettings, logComplete], {
+  .group('Fit scoring', [fitGate, fitEnabled, readUnscored, fitBatch, hasBatch, scoreLoop, scorePosition, validateFit, paceFit, fitRows, writeFitBack, fitStats, updateFitStats, logFit], {
+  description: 'Scores new positions with the model and writes fit verdicts back'
+ })
+ .group('Run stats', [aggregateStats, updateSettings, logComplete], {
     description: 'Computes run counts and status, writes Settings, logs a one line summary'
   })
   .add(dailyTrigger)
@@ -1184,4 +1631,6 @@ export default workflow('remote-job-tracker', 'Remote Job Tracker')
     )
   ))
   .add(parsePositions.output(0).to(appendProcessed))
-  .add(fetchDetail.output(0).to(pacePosts.to(nextBatch(fetchLoop))));
+  .add(fetchDetail.output(0).to(pacePosts.to(nextBatch(fetchLoop))))
+  .add(logComplete.to(fitGate.to(fitEnabled.onTrue(readUnscored.to(fitBatch.to(hasBatch.onTrue(scoreLoop.onEachBatch(scorePosition.to(validateFit.to(paceFit.to(nextBatch(scoreLoop))))).onDone(fitRows.to(writeFitBack.to(fitStats.to(updateFitStats.to(logFit)))))).onFalse(fitStats.to(updateFitStats.to(logFit)))))))))
+ .add(fitEnabled.onFalse(fitStats.to(updateFitStats.to(logFit))));
