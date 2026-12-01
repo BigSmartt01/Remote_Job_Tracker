@@ -16,3 +16,15 @@ No reminder pass exists yet. A small scheduled read of `Positions.deadline` with
 
 ### CV / cover-letter drafting
 Per-position drafting from `templates/` and `personalDetails/` is a Phase 2+ item, gated on the draft-and-approve trust model in `AGENTS.md`. Nothing in Phase 1 writes documents.
+
+### Draft formatting in Google Docs
+Phase 3 inserts plain text into a native Doc, so headings, bold and bullets are lost. A later pass can run Docs API batchUpdate over the created document to apply heading styles, bold the name and section titles, and convert hyphen bullets to real list items. Same node, more actions.
+
+### Approval to folder movement
+`approval_status` is written by hand in the Applications tab and nothing reacts to it yet. The next tail reads approved rows, moves the application folder from `01_Drafted` to `02_Approved`, flips `submission_status` to `ready_to_submit`, and does the same for rejected rows into an archive folder.
+
+### Processed Posts deduplication
+`Append Processed Post` runs once per parsed position rather than once per post, so Processed Posts carries duplicate post_url rows (EthicPath three times, Puffy five times at last check). Fix is a single post-level branch after the post is parsed.
+
+### Settings last_run_status mismatch
+`Update Settings` writes `last_run_status=failed` even on runs that finish cleanly, which makes the settings tab lie about the last execution. Compare the written value against the execution result and fix the source of truth in `Aggregate Stats`.

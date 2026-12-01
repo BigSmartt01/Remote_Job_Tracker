@@ -195,3 +195,28 @@ Met: exported workflow matches live, name exact, no workflow ID or credential ID
 **Tagging**: commit `dd367ab` `feat(remote-job-tracker): phase 2 fit scoring`, annotated tag `remote-job-tracker-phase2-fit-scoring`, pushed. Live workflow tag field caps at 24 chars, so the workflow itself carries `phase2-fit-scoring`. Workflow stays inactive. Repo export and SDK match live (33 nodes, both fix flags present).
 
 **Open, still needs Ayodele**: draft-and-approve default (unchanged); Phase 1 egress 502 (unchanged); Gemini-vs-Haiku cost call now has data (Haiku works, free tier unavailable on this instance).
+
+## 2026-12-01 - From: Claude (architect, Phase 3 drafting and approval queue)
+
+**Context**: Phase 1 discovery and Phase 2 scoring are live. This session built Phase 3, the drafting and approval queue, end to end in the live workflow. No live tagging was done beyond the existing `phase2-fit-scoring` tag on the workflow itself.
+
+**Decisions**:
+- Drafting runs as a tail after the fit tail, not as a separate workflow. One scheduled run does discovery, scoring, then drafting, so the state lives in one place and one execution log covers the whole chain.
+- Approval is sheet driven. The `Applications` tab is the queue; Ayodele sets `approval_status` to `approved`, `rejected` or `needs_edit`. No Telegram buttons and no webhook in this phase, because a button-driven approval needs its own callback workflow and a stable public URL.
+- The master profile lives in Settings as `candidate_profile`, plain text, seeded from the internal CV. It is the only permitted source of facts for a draft, which keeps the model from inventing history. Editing that one cell changes every future draft.
+- Drive layout moved to the numbered scheme for everything new: `applications/00_Logs`, `01_Drafted`, `02_Approved`, `03_Submitted`. `personalDetails/` and `templates/` keep their old names because the Drive MCP refuses to rename a folder, and moving 22 existing files buys nothing.
+- Naming: folders `YYYY-MM-DD_company_slug_role_slug`, documents `YYYY-MM-DD_RJT_company_slug_role_slug_CV_v1` and `..._CoverLetter_v1`.
+
+**Built (live, 53 nodes)**:
+`Read Pursue Positions` -> `Draft Queue` -> `Draft Loop` -> `Draft Prompt` -> `Draft Documents` -> `Parse Draft` -> `Create App Folder` -> `Create CV Doc` -> `Write CV Text` -> `Create Cover Letter Doc` -> `Write Cover Letter Text` -> `Record Application` -> `Mark Position Drafted` -> back to `Draft Loop`. On loop exit: `Draft Stats` -> `Update Draft Settings` -> `Notify Gate` -> `Notify Draft Ready`.
+
+**Sheet schema added**: `Applications` tab with 21 columns; `draft_status` and `application_id` on Positions; 14 Settings keys including `draft_enabled`, `draft_model`, `draft_max_per_run`, the three counter fields, the five Drive folder ids, `telegram_chat_id` and `candidate_profile`.
+
+**Defect found and fixed during the live run**: `Draft Loop` had its outputs wired backwards. In this n8n version `SplitInBatches` exposes index 0 as done and index 1 as the loop branch, the reverse of what I assumed. Execution 233 therefore queued three positions, ran the loop zero times, and wrote 3 scored and 0 created to Settings. Connections swapped, re-ran.
+
+**Verification**: execution 234 is the proving run for this phase.
+
+**Open**:
+- Telegram needs `telegram_chat_id` filled in Settings. Until then `Notify Gate` returns nothing and the run stays silent. The node is wired to the existing EcoMini Bot credential, which Ayodele can swap for a dedicated bot.
+- Drafts are plain text inside native Google Docs. Heading styles, bold and bullets are not applied. A later pass can format them through the Docs API.
+- Approval does not yet move folders. Approved rows will need a follow-up tail that moves the application folder to `02_Approved` and flips `submission_status`.

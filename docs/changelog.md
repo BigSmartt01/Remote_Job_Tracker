@@ -17,3 +17,20 @@
 - Fixed a `Log Complete` date formatting bug where a Luxon format string swallowed the zone name and produced garbled timestamps.
 - Sheet untouched: headers and columns unchanged, no schema edits. One stray row in Processed Posts has `post_url` as its literal value and should be cleaned by the architect.
 - The project folder is not a git repository, so nothing was committed or pushed.
+
+## 2026-11-30 - Crawl4AI discovery plus WP REST API, Phase 2 proven live
+
+- Discovery moved to the WordPress REST API (`/wp-json/wp/v2/posts?categories=<wp_category_id>`), with Crawl4AI (`http://crawl4ai:11235/crawl`, credential `Crawl4AI Local`) rendering listing pages and post detail. The old HTML fetch chain stays as a documented fallback.
+- Category id resolved once and stored as Settings `wp_category_id` (347) with `wp_category_slug` (remote-job). Never hardcoded in repo files.
+- Execution 218 finished clean: 28 Positions rows, 22 posts through discovery, fit tail scored 13 with 3 pursue, 2 review, 8 drop.
+- Repo export synced to the live graph (36 nodes, 33 connections) and committed as `413a7e4`, tag `remote-job-tracker-phase3-crawl4ai-discovery`. Live workflow tag left alone.
+- Pipeline scaffolding removed: `.pipeline/`, `.claude/agents/`, `.claude/commands/ship.md` deleted.
+- Known open issues: Processed Posts writes one row per position rather than per post, so duplicate URLs accumulate; Settings `last_run_status` reads failed while the run itself succeeded; apply link extraction still mostly lands on `needs_review`.
+
+## 2026-12-01 - Phase 3 drafting and approval queue
+
+- Added the Drafting tail to the live workflow: pursue positions with no `draft_status` get a tailored CV and cover letter drafted by the model, filed as Google Docs in a per-application Drive folder, and queued in a new `Applications` tab with `approval_status = pending`.
+- Drive: created `applications/` with `00_Logs`, `01_Drafted`, `02_Approved`, `03_Submitted`. `personalDetails/` and `templates/` keep their names because the Drive MCP cannot rename folders.
+- Sheet: new `Applications` tab (21 columns), `draft_status` and `application_id` columns on Positions, 14 new Settings keys including `candidate_profile` and `telegram_chat_id`.
+- Telegram notify is wired but gated on `telegram_chat_id`. With it blank the gate returns nothing and Telegram is skipped.
+- Spec in `docs/phase3_drafting_approval_spec.md`.
