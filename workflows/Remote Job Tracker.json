@@ -43,7 +43,7 @@
         448,
         592
       ],
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -76,7 +76,7 @@
         592
       ],
       "alwaysOutputData": true,
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -718,7 +718,7 @@
         640
       ],
       "alwaysOutputData": true,
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -1212,7 +1212,7 @@
         2704,
         528
       ],
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -1894,7 +1894,7 @@
           "value": "Applications"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -2072,7 +2072,7 @@
           "value": "Positions"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "alwaysOutputData": true,
@@ -2201,7 +2201,7 @@
           "value": "Positions"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -2419,7 +2419,7 @@
           "value": "Applications"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -2835,7 +2835,7 @@
           "value": "Outreach"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -3018,7 +3018,7 @@
           "value": "Outreach"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -3183,7 +3183,7 @@
           "value": "Positions"
         }
       },
-      "retryOnFail": false,
+      "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
