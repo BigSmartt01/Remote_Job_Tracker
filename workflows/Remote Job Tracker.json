@@ -33,7 +33,8 @@
           "mode": "name",
           "value": "Settings"
         },
-        "options": {}
+        "options": {},
+        "waitBetweenTries": 20000
       },
       "id": "a40fbed7-fa8b-4458-91ce-e86089888fc5",
       "name": "Read Settings",
@@ -65,7 +66,8 @@
           "mode": "name",
           "value": "Processed Posts"
         },
-        "options": {}
+        "options": {},
+        "waitBetweenTries": 20000
       },
       "id": "8baff575-90de-439e-922c-10a26024b074",
       "name": "Read Processed Posts",
@@ -79,6 +81,7 @@
       "retryOnFail": true,
       "maxTries": 4,
       "waitBetweenTries": 5000,
+      "onError": "stopWorkflow",
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -707,7 +710,8 @@
             }
           ]
         },
-        "options": {}
+        "options": {},
+        "waitBetweenTries": 20000
       },
       "id": "8a94f0cb-1bbe-4cd4-8585-a1ac2eca3bdf",
       "name": "Read Unscored",
@@ -1202,7 +1206,8 @@
             }
           ]
         },
-        "options": {}
+        "options": {},
+        "waitBetweenTries": 20000
       },
       "id": "d9fb2713-501b-4dbf-92a4-2516ba0cd46e",
       "name": "Read Pursue Positions",
@@ -1892,7 +1897,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Applications"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
@@ -2070,7 +2076,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Positions"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
@@ -2199,7 +2206,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Positions"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
@@ -2417,7 +2425,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Applications"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
@@ -2833,7 +2842,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Outreach"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
@@ -3016,7 +3026,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Outreach"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
@@ -3181,7 +3192,8 @@
           "__rl": true,
           "mode": "name",
           "value": "Positions"
-        }
+        },
+        "waitBetweenTries": 20000
       },
       "retryOnFail": true,
       "maxTries": 4,
