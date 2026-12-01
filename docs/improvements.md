@@ -28,3 +28,6 @@ Phase 3 inserts plain text into a native Doc, so headings, bold and bullets are 
 
 ### Settings last_run_status mismatch
 `Update Settings` writes `last_run_status=failed` even on runs that finish cleanly, which makes the settings tab lie about the last execution. Compare the written value against the execution result and fix the source of truth in `Aggregate Stats`.
+
+### Sheets read quota pressure
+The workflow now performs around twelve sheet reads per run (settings, processed posts, unscored positions, pursue positions, approved applications, expiring positions, reminder candidates, outreach candidates, outreach positions, approved outreach, sent outreach). The Sheets API ceiling is 60 reads per minute per user on this project, so a run that overlaps with manual sheet work can 429 mid execution and abort the tail. Two fixes worth doing: collapse the repeated Positions reads into one read passed through the graph, and set retry on the read nodes so a 429 waits instead of killing the run.

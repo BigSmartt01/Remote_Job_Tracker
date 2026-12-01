@@ -43,6 +43,9 @@
         448,
         592
       ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -73,6 +76,9 @@
         592
       ],
       "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -712,6 +718,9 @@
         640
       ],
       "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -1203,6 +1212,9 @@
         2704,
         528
       ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -1882,6 +1894,9 @@
           "value": "Applications"
         }
       },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -2057,6 +2072,10 @@
           "value": "Positions"
         }
       },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -2076,7 +2095,8 @@
       "parameters": {
         "jsCode": "const today = new Date().toISOString().slice(0, 10);\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  if (!r || !r.id) return false;\n  const d = String(r.deadline || '').trim();\n  const m = d.match(/(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (!m) return false;\n  if (String(r.status || '').toLowerCase() === 'expired') return false;\n  return m[0] < today;\n});\nreturn rows.map(function (r) {\n  return { json: { id: String(r.id), status: 'expired', notes: (String(r.notes || '') + ' | expired ' + today).slice(0, 480) } };\n});",
         "alwaysOutputData": true
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "34176e1b-3527-4a7d-8eed-ef3430947667",
@@ -2142,6 +2162,8 @@
         },
         "alwaysOutputData": true
       },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -2179,6 +2201,9 @@
           "value": "Positions"
         }
       },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -2361,6 +2386,810 @@
         "googleDriveOAuth2Api": {
           "id": "GewTHQg71W2Q833j",
           "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "b33b62f3-e7f9-44f7-b32d-83ba4ce23297",
+      "name": "Read Outreach Candidates",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        2700
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "approval_status",
+              "lookupValue": "approved"
+            }
+          ]
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Applications"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "7593311a-8f90-4b21-8874-d5c13e93bd2e",
+      "name": "Outreach Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        2700
+      ],
+      "parameters": {
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nif (String(settings.outreach_enabled || '').toUpperCase() !== 'TRUE') return [];\nconst capRaw = parseInt(settings.outreach_max_per_run || '3', 10);\nconst cap = (isNaN(capRaw) || capRaw < 1) ? 3 : capRaw;\nconst date = new Date().toISOString().slice(0, 10);\nconst byPos = {};\nfor (const p of $input.all()) {\n  const j = p.json || {};\n  if (j.id) byPos[String(j.id)] = j;\n}\nfunction slug(s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '').slice(0, 24); }\nlet apps = [];\ntry { apps = $('Read Outreach Candidates').all().map(function (i) { return i.json; }); } catch (e) { apps = []; }\nconst rows = apps.filter(function (r) {\n  if (!r || !r.application_id) return false;\n  if (String(r.outreach_status || '').trim()) return false;\n  if (String(r.approval_status || '').toLowerCase() !== 'approved') return false;\n  return !!byPos[String(r.position_id || '')];\n}).slice(0, cap);\nreturn rows.map(function (r) {\n  const p = byPos[String(r.position_id)] || {};\n  return { json: {\n    outreach_id: 'out_' + date.replace(/-/g, '') + '_' + slug(r.position_id || r.application_id),\n    date_created: date,\n    application_id: String(r.application_id),\n    position_id: String(r.position_id || ''),\n    company: r.company || p.company || '',\n    position_title: r.position_title || p.position_title || '',\n    ats_vendor: r.ats_vendor || p.ats_vendor || '',\n    apply_link: r.apply_link || p.apply_link || '',\n    fit_score: r.fit_score || p.fit_score || '',\n    cv_doc_url: r.cv_doc_url || '',\n    cover_letter_doc_url: r.cover_letter_doc_url || '',\n    deadline: String(p.deadline || ''),\n    draft_model: String(settings.outreach_model || 'claude-sonnet-5-5'),\n    candidate_profile: String(settings.candidate_profile || ''),\n    sender_email: String(settings.outreach_sender_email || ''),\n    job_description: String(p.job_description || ''),\n    requirements: String(p.requirements || ''),\n    eligibility_notes: String(p.eligibility_notes || '')\n  } };\n});"
+      },
+      "alwaysOutputData": false
+    },
+    {
+      "id": "eed2699b-7494-498c-a3eb-b0b5bfb13c4b",
+      "name": "Outreach Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        2700
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "440d5d9d-bce7-4c1e-8dfd-16d1cceca5cb",
+      "name": "Build Outreach Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        2500
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nconst system = [\n  'You write short first-touch emails for Ayodele Smart Ayomide, an embedded systems and IoT engineer in Abuja, Nigeria, contacting the hiring team behind a specific job posting.',\n  'Rules, all mandatory:',\n  '1. British spelling. No em dashes or en dashes. No exclamation marks.',\n  '2. Banned: delve, tapestry, testament, landscape, paradigm, game changer, revolutionary, elevate, foster, realm, seamless, cutting edge, robust, holistic, ever evolving, passionate, dynamic, and the pattern not just X but Y.',\n  '3. Under 150 words in the body. Short sentences. One idea per line.',\n  '4. Structure: name the exact role and company in the first line, give one concrete proof point from the profile that maps to the stated need, ask one clear question about the process. Sign off with the name, phone and email.',\n  '5. Never invent facts, metrics, tools, employers or contact names. Use only the profile and posting supplied.',\n  '6. No greeting placeholders like Dear Hiring Manager if a name is unknown, open with a plain line instead. No attachments claimed unless stated.',\n  '7. Output strict JSON with two keys, subject and body. Subject under nine words, lowercase after the first letter, no hype. No code fences.'\n].join('\\n');\nconst prompt = [\n  'ROLE: ' + d.position_title,\n  'COMPANY: ' + d.company,\n  'APPLY CHANNEL: ' + (d.ats_vendor || 'direct'),\n  '',\n  'POSTING TEXT:',\n  String(d.job_description || '').slice(0, 4000),\n  '',\n  'REQUIREMENTS:',\n  String(d.requirements || '').slice(0, 2000),\n  '',\n  'PROFILE, the only permitted source of facts:',\n  String(d.candidate_profile || '').slice(0, 4000),\n  '',\n  'Write the email. Return JSON only.'\n].join('\\n');\nreturn [{ json: Object.assign({}, d, { system: system, prompt: prompt }) }];"
+      }
+    },
+    {
+      "id": "5617c4a9-e5b8-4c40-8b3d-07d0675b715f",
+      "name": "Draft Outreach Email",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        2500
+      ],
+      "parameters": {
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}"
+            }
+          ]
+        },
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.draft_model }}"
+        },
+        "options": {
+          "maxTokens": 1200,
+          "system": "={{ $json.system }}",
+          "temperature": 0.5
+        }
+      },
+      "credentials": {
+        "anthropicApi": {
+          "id": "1WBOjMOSl8hMQ6Zx",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "id": "6104e3b8-0bea-4537-a945-3cadecb7d50b",
+      "name": "Parse Outreach Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        2500
+      ],
+      "parameters": {
+        "jsCode": "const src = (function () {\n  try { return $('Build Outreach Prompt').item.json; } catch (e) { return $('Build Outreach Prompt').first().json; }\n})();\nfunction extract(j) {\n  if (!j) return '';\n  if (typeof j.text === 'string' && j.text.trim()) return j.text;\n  if (typeof j.content === 'string' && j.content.trim()) return j.content;\n  if (Array.isArray(j.content)) return j.content.map(function (c) { if (typeof c === 'string') return c; if (c && typeof c.text === 'string') return c.text; return ''; }).join('');\n  if (typeof j.output === 'string' && j.output.trim()) return j.output;\n  return '';\n}\nlet raw = String(extract($json) || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nconst s = raw.indexOf('{');\nconst e = raw.lastIndexOf('}');\nlet subject = '';\nlet body = '';\nif (s >= 0 && e > s) {\n  try {\n    const p = JSON.parse(raw.slice(s, e + 1));\n    subject = String(p.subject || '').trim();\n    body = String(p.body || '').trim();\n  } catch (err) { subject = ''; body = ''; }\n}\nif (!subject) subject = 'question about the ' + String(src.position_title || 'role').toLowerCase() + ' opening';\nif (!body) body = raw;\nconst hay = String(src.job_description || '') + ' ' + String(src.requirements || '');\nconst m = hay.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/);\nconst contact_email = m ? m[0].toLowerCase() : '';\nreturn [{ json: Object.assign({}, src, { subject: subject, body: body, contact_email: contact_email, contact_source: m ? 'posting_text' : 'missing' }) }];"
+      }
+    },
+    {
+      "id": "5fa1e82a-7bde-44af-b469-0f7c91e075fc",
+      "name": "Record Outreach",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        2500
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "outreach_id",
+              "id": "outreach_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "date_created",
+              "id": "date_created",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "application_id",
+              "id": "application_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "position_id",
+              "id": "position_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "company",
+              "id": "company",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "position_title",
+              "id": "position_title",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "contact_name",
+              "id": "contact_name",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "contact_email",
+              "id": "contact_email",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "contact_source",
+              "id": "contact_source",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "subject",
+              "id": "subject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "body",
+              "id": "body",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "approval_status",
+              "id": "approval_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "approved_at",
+              "id": "approved_at",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "sent_at",
+              "id": "sent_at",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "send_status",
+              "id": "send_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "followup_stage",
+              "id": "followup_stage",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "followup_due",
+              "id": "followup_due",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "reply_status",
+              "id": "reply_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "last_updated",
+              "id": "last_updated",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "outreach_id": "={{ $json.outreach_id }}",
+            "date_created": "={{ $json.date_created }}",
+            "application_id": "={{ $json.application_id }}",
+            "position_id": "={{ $json.position_id }}",
+            "company": "={{ $json.company }}",
+            "position_title": "={{ $json.position_title }}",
+            "contact_name": "",
+            "contact_email": "={{ $json.contact_email }}",
+            "contact_source": "={{ $json.contact_source }}",
+            "subject": "={{ $json.subject }}",
+            "body": "={{ $json.body }}",
+            "approval_status": "pending",
+            "approved_at": "",
+            "sent_at": "",
+            "send_status": "",
+            "followup_stage": "0",
+            "followup_due": "",
+            "reply_status": "",
+            "last_updated": "={{ $now.toISO() }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "append",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "01eb3276-4e1f-4045-9b2e-f53fb7d85b17",
+      "name": "Mark Outreach Drafted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        2500
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "application_id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "application_id",
+              "id": "application_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "outreach_status",
+              "id": "outreach_status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "application_id": "={{ $('Parse Outreach Email').item.json.application_id }}",
+            "outreach_status": "drafted"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Applications"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "673c741f-be66-4672-a388-df2f27cbc0d2",
+      "name": "Read Outreach Approved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        3000
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "approval_status",
+              "lookupValue": "approved"
+            }
+          ]
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "36ef6235-238c-421c-b610-d7f392a29803",
+      "name": "Send Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        3000
+      ],
+      "parameters": {
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nif (String(settings.outreach_send_enabled || '').toUpperCase() !== 'TRUE') return [];\nconst capRaw = parseInt(settings.outreach_max_per_run || '3', 10);\nconst cap = (isNaN(capRaw) || capRaw < 1) ? 3 : capRaw;\nconst gapRaw = parseInt(settings.outreach_followup_days || '4', 10);\nconst gap = isNaN(gapRaw) ? 4 : gapRaw;\nconst sender = String(settings.outreach_sender_email || '');\nconst due = new Date(Date.now() + gap * 86400000).toISOString().slice(0, 10);\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  if (!r || !r.outreach_id) return false;\n  if (String(r.approval_status || '').toLowerCase() !== 'approved') return false;\n  if (String(r.send_status || '').trim()) return false;\n  return String(r.contact_email || '').indexOf('@') > 0;\n}).slice(0, cap);\nreturn rows.map(function (r) {\n  return { json: { outreach_id: String(r.outreach_id), to: r.contact_email, subject: r.subject, body: r.body, from: sender, followup_due: due } };\n});"
+      }
+    },
+    {
+      "id": "4ddd03ab-8f75-49c0-9983-6a54b51f0e03",
+      "name": "Send Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        3000
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "bdbe52b6-3bdb-4223-a2a4-167cc178363c",
+      "name": "Send First Touch",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        2800
+      ],
+      "parameters": {
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        },
+        "resource": "message",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}"
+      },
+      "webhookId": "7bb9d592-f5d0-4d12-ad4d-fc9c95fffea3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U5DD9YbGCER7pVwP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "96dfef9d-b7fc-4fed-bb22-37927b736a9b",
+      "name": "Mark Outreach Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1100,
+        2800
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "outreach_id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "outreach_id",
+              "id": "outreach_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "sent_at",
+              "id": "sent_at",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "send_status",
+              "id": "send_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "followup_due",
+              "id": "followup_due",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "last_updated",
+              "id": "last_updated",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "outreach_id": "={{ $('Send Gate').item.json.outreach_id }}",
+            "sent_at": "={{ $now.toISO() }}",
+            "send_status": "sent",
+            "followup_due": "={{ $('Send Gate').item.json.followup_due }}",
+            "last_updated": "={{ $now.toISO() }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "2083c614-a86e-4765-bf46-9f003fe81652",
+      "name": "Read Due Followups",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        3300
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "send_status",
+              "lookupValue": "sent"
+            }
+          ]
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "8b58433a-c5d0-4a80-9236-40d55c2b8938",
+      "name": "Followup Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        3300
+      ],
+      "parameters": {
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nif (String(settings.outreach_send_enabled || '').toUpperCase() !== 'TRUE') return [];\nconst maxRaw = parseInt(settings.outreach_max_followups || '2', 10);\nconst maxStage = isNaN(maxRaw) ? 2 : maxRaw;\nconst gapRaw = parseInt(settings.outreach_followup_days || '4', 10);\nconst gap = isNaN(gapRaw) ? 4 : gapRaw;\nconst today = new Date().toISOString().slice(0, 10);\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  if (!r || !r.outreach_id) return false;\n  if (String(r.send_status || '').toLowerCase() !== 'sent') return false;\n  if (String(r.reply_status || '').toLowerCase() === 'replied') return false;\n  const stage = parseInt(r.followup_stage, 10);\n  if (!isNaN(stage) && stage >= maxStage) return false;\n  const due = String(r.followup_due || '').trim();\n  if (!due) return false;\n  return due <= today;\n});\nreturn rows.map(function (r) {\n  const stage = (parseInt(r.followup_stage, 10) || 0) + 1;\n  const nextDue = new Date(Date.now() + gap * 86400000).toISOString().slice(0, 10);\n  const title = String(r.position_title || 'the role');\n  const body = [\n    'Hi,',\n    '',\n    'Following up on the note about the ' + title + ' opening at ' + String(r.company || 'your team') + '.',\n    'Still interested and happy to send anything else that helps.',\n    '',\n    'Ayodele Smart Ayomide',\n    'ayosmart129@gmail.com | 09036644559'\n  ].join('\\n');\n  return { json: { outreach_id: String(r.outreach_id), to: r.contact_email, subject: 'Re: ' + String(r.subject || title), body: body, next_stage: String(stage), next_due: nextDue } };\n});"
+      }
+    },
+    {
+      "id": "d67651b9-fccd-4ec9-b53f-d56fcd9cabde",
+      "name": "Followup Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        3300
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "a765f58d-ee59-47e5-a838-b909b0373622",
+      "name": "Send Followup",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        3100
+      ],
+      "parameters": {
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        },
+        "resource": "message",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}"
+      },
+      "webhookId": "b306d72f-798e-4182-a8d6-238371b7efeb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U5DD9YbGCER7pVwP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "bf1f690a-b0ec-4d2b-967b-67954fc388a4",
+      "name": "Mark Followup",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1100,
+        3100
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "outreach_id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "outreach_id",
+              "id": "outreach_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "followup_stage",
+              "id": "followup_stage",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "followup_due",
+              "id": "followup_due",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "last_updated",
+              "id": "last_updated",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "outreach_id": "={{ $('Followup Gate').item.json.outreach_id }}",
+            "followup_stage": "={{ $('Followup Gate').item.json.next_stage }}",
+            "followup_due": "={{ $('Followup Gate').item.json.next_due }}",
+            "last_updated": "={{ $now.toISO() }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "6a103a64-dbfe-4b27-a75e-8f2493f5329d",
+      "name": "Read Outreach Positions",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        2700
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
         }
       }
     }
@@ -3053,17 +3882,6 @@
         ]
       ]
     },
-    "Mark Expired": {
-      "main": [
-        [
-          {
-            "node": "Read Reminder Candidates",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Read Reminder Candidates": {
       "main": [
         [
@@ -3088,7 +3906,7 @@
     },
     "Reminder Loop": {
       "main": [
-        null,
+        [],
         [
           {
             "node": "Build Reminder",
@@ -3158,6 +3976,247 @@
         [
           {
             "node": "Mark Approved Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outreach Gate": {
+      "main": [
+        [
+          {
+            "node": "Outreach Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outreach Loop": {
+      "main": [
+        [
+          {
+            "node": "Read Outreach Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Outreach Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Outreach Prompt": {
+      "main": [
+        [
+          {
+            "node": "Draft Outreach Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Outreach Email": {
+      "main": [
+        [
+          {
+            "node": "Parse Outreach Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Outreach Email": {
+      "main": [
+        [
+          {
+            "node": "Record Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Outreach": {
+      "main": [
+        [
+          {
+            "node": "Mark Outreach Drafted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Outreach Drafted": {
+      "main": [
+        [
+          {
+            "node": "Outreach Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Outreach Approved": {
+      "main": [
+        [
+          {
+            "node": "Send Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Gate": {
+      "main": [
+        [
+          {
+            "node": "Send Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Loop": {
+      "main": [
+        [
+          {
+            "node": "Read Due Followups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send First Touch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send First Touch": {
+      "main": [
+        [
+          {
+            "node": "Mark Outreach Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Outreach Sent": {
+      "main": [
+        [
+          {
+            "node": "Send Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Due Followups": {
+      "main": [
+        [
+          {
+            "node": "Followup Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Followup Gate": {
+      "main": [
+        [
+          {
+            "node": "Followup Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Followup Loop": {
+      "main": [
+        [
+          {
+            "node": "Read Reminder Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Followup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Followup": {
+      "main": [
+        [
+          {
+            "node": "Mark Followup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Followup": {
+      "main": [
+        [
+          {
+            "node": "Followup Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Outreach Candidates": {
+      "main": [
+        [
+          {
+            "node": "Read Outreach Positions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Outreach Positions": {
+      "main": [
+        [
+          {
+            "node": "Outreach Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Expired": {
+      "main": [
+        [
+          {
+            "node": "Read Outreach Candidates",
             "type": "main",
             "index": 0
           }
