@@ -1,7 +1,35 @@
-# prompt.txt — standing inbox
+Okay, claude
+Cli said the fetching from the website keeps getting a 504 error (you would see that the sheet is actually empty, when the website has lots of job posting), then i self hosted a Crawl4Ai and tested it works with the exampl.com url (i just hope its a good decision), then gemini said these things, which i am not sure cli have implemented before token maxed out. - Architect and Implement it yourself!!!
 
-Ayodele pastes n8n node JSON and test notes here. Agents read this file rather than asking for a retype.
 
----
+```
+Upgrade Architecture Ready to Wire In
+Headless Browser Discovery (Discovery Loop):
 
-(empty — nothing pasted yet)
+Route category pagination ([https://www.jobsregion.com/category/job/remote-job/](https://www.jobsregion.com/category/job/remote-job/) and /page/2/, /page/3/, ...) through Crawl4AI (POST http://crawl4ai:11235/crawl using your Crawl4AI Local credential) to bypass WAF/anti-bot 502 blocks.
+
+Extract canonical post listing URLs directly from Crawl4AI's rendered links.internal and <article> anchors, keeping the WP REST API response as an automatic secondary fallback.
+
+Live Post Rendering (Fetch Loop):
+
+Replace the cache-only Fetch Post Detail node with a Crawl4AI POST /crawl HTTP Request node (retryOnFail: true, neverError: true) so every new post is rendered in Chromium with full html, markdown, links.external, links.internal, and resolved redirected_url metadata.
+
+High-Recall Position & Apply-Link Resolver (Parse Positions):
+
+3-tier apply link matching: Match apply anchors inside each <h3> position section first, then by normalized position title in global button blocks, and finally by ordinal/single-position fallback.
+
+Clean URL & ATS resolution: Unwrap internal redirect links, strip tracking noise, recognize 30+ ATS/job platforms (Greenhouse, Lever, Ashby, Workable, Workday, SmartRecruiters, BambooHR, Rippling, Gusto, Dover, Recruitee, Breezy, JazzHR, Teamtailor, Wellfound, YC, Google Forms, Typeform, plus direct company /careers and /jobs portals), and cross-check against Crawl4AI's links.external.
+
+Never drop a valid URL: Always populate apply_link and source_post_url whenever a candidate link is found, using apply_link_confidence (high vs needs_review) and notes to flag edge cases instead of blanking the cell.
+
+You will inspect the live Crawl4AI probe output, patch Remote Job Tracker end-to-end, and run a live verification execution into your sheet
+```
+
+Architect decision for the implementer:
+
+1. Switch primary discovery to WP REST API, keep /page/N/ HTML only as documented fallback. This satisfies the grok.md rule since HTML is now proven dead from Contabo and API is proven alive.
+2. Resolve category ID once via categories?slug=remote-job, store as Settings wp_category_id with wp_category_slug=remote-job. Never hardcode IDs in repo files. All posts calls must filter categories=<ID>, otherwise you ingest all 4394 posts.
+3. Replace the fetch chain with: Read Config builds API URLs <origin>/wp-json/wp/v2/posts?categories=<ID>&per_page=50&_fields=id,date,link,title,content&orderby=date&order=desc&page=N. Discovery Loop pages API pages. Fetch API Page uses fullResponse so you can read X-WP-TotalPages. Extract Post Items replaces Extract Post Links: map link to post_url, content.rendered to parse input, title.rendered to company source instead of h1. Drop the per-post Fetch Post Detail loop. Parse Positions parses content.rendered directly.
+4. Keep everything else: dedupe vs existingUrls before parse, stop on empty items or page over total pages, 2 to 3s pacing between API pages, retry 15s then 60s on 429/5xx, quarantine after 3 consecutive failures, fail fast on header mismatch, no Sheet schema change, fit tail untouched, timezone Africa/Lagos, workflow stays inactive until clean.
+5. Caps: add wp_api_per_page=50, first run 2 API pages, daily 1 API page. That roughly matches the old 10 HTML page and 2 HTML page coverage without hammering the host.
+6. Verify with one manual run at daily depth: Positions rows sane, apply_link_confidence sampled, Processed Posts written, Settings stats correct, fit tail clean. Repeat until clean, then tag per AGENTS.md.
