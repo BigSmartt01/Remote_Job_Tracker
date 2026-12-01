@@ -220,3 +220,20 @@ Met: exported workflow matches live, name exact, no workflow ID or credential ID
 - Telegram needs `telegram_chat_id` filled in Settings. Until then `Notify Gate` returns nothing and the run stays silent. The node is wired to the existing EcoMini Bot credential, which Ayodele can swap for a dedicated bot.
 - Drafts are plain text inside native Google Docs. Heading styles, bold and bullets are not applied. A later pass can format them through the Docs API.
 - Approval does not yet move folders. Approved rows will need a follow-up tail that moves the application folder to `02_Approved` and flips `submission_status`.
+
+## 2026-12-01 - From: Claude (architect, Phase 4 approval, expiry, reminders)
+
+**Context**: Phase 3 drafting is live. This session added the approval tail, the overdue sweep and the Gmail reminder chain, per Ayodele's follow-up request.
+
+**Decisions**:
+- Approved documents are renamed to the recruiter format rather than keeping the working name. `<NameSlug>_<JobTitle>CV`, with NameSlug in Settings so the format is editable without touching code. Ayodele wrote "SmartAyomideAyodel" in the request; used `SmartAyomideAyodele` and stored it in Settings, flagging the likely typo.
+- PDF conversion is not automated. Google Docs export to PDF keeps formatting, so it is a Drive or Docs action. If it becomes a burden, the node path is a Drive export HTTP call plus an upload, four nodes for both documents.
+- Reminder stages come from Settings, not code: 14, 7, 3 and 1 days by default. One email per stage, guarded by `reminder_stage` on the Positions row so a daily cron cannot spam the same stage.
+- High value is a score threshold plus a niche keyword list, so a strong title match still gets flagged even if the score sits just under 85.
+- The sweep chain anchors on `Log Complete` instead of `Read Settings`. Anchoring earlier would give Read Settings a second outgoing edge and break the single exit rule of the Config read node group, which n8n rejects. The trade: a run that dies before Log Complete skips the sweep. Clean runs are the common case now that discovery runs on the WP API and Crawl4AI.
+- Approval still never contacts an employer. It prepares the bundle and stops.
+
+**Open**:
+- The CV template Claude Desktop is building is not wired in yet. `Draft Prompt` currently builds structure from the profile text alone. When the template lands, it becomes a Drive document read plus a template block in the prompt, and the phase gets a re-tag.
+- Processed Posts still appends per position rather than per post, so duplicate post URLs accumulate. Logged in improvements.
+- Draft documents are plain text in native Docs, no heading styles yet.

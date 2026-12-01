@@ -34,3 +34,13 @@
 - Sheet: new `Applications` tab (21 columns), `draft_status` and `application_id` columns on Positions, 14 new Settings keys including `candidate_profile` and `telegram_chat_id`.
 - Telegram notify is wired but gated on `telegram_chat_id`. With it blank the gate returns nothing and Telegram is skipped.
 - Spec in `docs/phase3_drafting_approval_spec.md`.
+
+## 2026-12-01 - Phase 4 approval, expiry and reminders
+
+- Approval tail: reads Applications where approval_status is approved, moves the folder from 01_Drafted to 02_Approved, renames both documents to the recruiter format (SmartAyomideAyodele_JobTitleCV and ...CoverLetter), and flips submission_status to ready_to_submit.
+- Expiry sweep: scored positions whose deadline has passed are set to status expired with a dated note.
+- Gmail reminders: stages at 14, 7, 3 and 1 days before a deadline, one email per stage, tracked per row in Positions.reminder_stage. High value rows (fit_score at or above the threshold, or a niche keyword in the title, company or category) get an Urgent prefix. Template lives in Build Reminder.
+- New Settings keys: candidate_name_slug, reminder_enabled, reminder_intervals_days, reminder_high_value_score, reminder_recipient, reminder_last_run, reminder_sent_last_run.
+- New Positions column: reminder_stage.
+- Added the sixth canvas group, Approval and reminders, anchored off Log Complete.
+- Spec in docs/phase4_approval_reminders_spec.md.

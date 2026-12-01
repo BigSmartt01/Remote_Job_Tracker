@@ -17,8 +17,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        208,
-        288
+        160,
+        464
       ]
     },
     {
@@ -40,8 +40,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        496,
-        432
+        448,
+        592
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -69,8 +69,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        720,
-        432
+        672,
+        592
       ],
       "alwaysOutputData": true,
       "credentials": {
@@ -89,8 +89,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        944,
-        432
+        896,
+        592
       ]
     },
     {
@@ -102,8 +102,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1184,
-        320
+        1136,
+        464
       ]
     },
     {
@@ -115,7 +115,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1696,
+        1648,
         336
       ],
       "alwaysOutputData": true
@@ -179,7 +179,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1920,
+        1872,
         336
       ],
       "credentials": {
@@ -198,7 +198,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2144,
+        2096,
         336
       ]
     },
@@ -211,8 +211,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2688,
-        464
+        3168,
+        432
       ]
     },
     {
@@ -243,8 +243,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        2976,
-        544
+        3456,
+        496
       ]
     },
     {
@@ -455,8 +455,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        3200,
-        544
+        3680,
+        496
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -474,8 +474,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1408,
-        320
+        1360,
+        464
       ],
       "executeOnce": false
     },
@@ -488,8 +488,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2688,
-        32
+        2800,
+        0
       ],
       "webhookId": "ceff8f93-b5fb-483e-b2cf-f29d524a08ed"
     },
@@ -504,8 +504,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        960,
-        288
+        912,
+        464
       ]
     },
     {
@@ -605,8 +605,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        3072,
-        608
+        3552,
+        560
       ],
       "executeOnce": false,
       "credentials": {
@@ -625,7 +625,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2224,
+        2176,
         720
       ]
     },
@@ -638,7 +638,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2896,
+        2848,
         640
       ]
     },
@@ -651,7 +651,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3920,
+        3872,
         336
       ]
     },
@@ -664,7 +664,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4144,
+        4096,
         768
       ]
     },
@@ -677,7 +677,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4592,
+        4544,
         768
       ]
     },
@@ -708,7 +708,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        2672,
+        2624,
         640
       ],
       "alwaysOutputData": true,
@@ -728,7 +728,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        3344,
+        3296,
         528
       ]
     },
@@ -741,7 +741,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        4144,
+        4096,
         448
       ],
       "webhookId": "99d573fe-9a22-48bd-b697-3ef64e2f2269"
@@ -774,7 +774,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2448,
+        2400,
         720
       ]
     },
@@ -806,7 +806,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        3120,
+        3072,
         640
       ]
     },
@@ -835,7 +835,7 @@
       "type": "@n8n/n8n-nodes-langchain.anthropic",
       "typeVersion": 1,
       "position": [
-        3568,
+        3520,
         336
       ],
       "retryOnFail": true,
@@ -929,7 +929,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        3920,
+        3872,
         528
       ],
       "credentials": {
@@ -987,7 +987,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        4368,
+        4320,
         768
       ],
       "executeOnce": false,
@@ -1007,7 +1007,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3632,
+        3584,
         528
       ]
     },
@@ -1020,7 +1020,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1184,
+        1136,
         0
       ]
     },
@@ -1033,7 +1033,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2320,
+        2272,
         0
       ]
     },
@@ -1046,7 +1046,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1792,
+        1744,
         384
       ]
     },
@@ -1068,21 +1068,20 @@
             }
           },
           "timeout": "={{ $json.http_timeout_ms }}"
-        },
-        "onError": "continueRegularOutput"
+        }
       },
       "id": "62df221a-077f-4377-97f3-debd356f8ebc",
       "name": "Crawl Listing Page",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1792,
+        1744,
         0
       ],
-      "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
           "id": "bkSBEM4xFQf24Qec",
@@ -1108,21 +1107,20 @@
             }
           },
           "timeout": "={{ $json.http_timeout_ms }}"
-        },
-        "onError": "continueRegularOutput"
+        }
       },
       "id": "5e1956ca-c72d-49df-96ee-ac82bfb420f4",
       "name": "Crawl Post Detail",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2320,
-        416
+        2800,
+        384
       ],
-      "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
           "id": "bkSBEM4xFQf24Qec",
@@ -1139,19 +1137,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1408,
+        1360,
         0
       ]
     },
     {
-      "id": "a1b2c3d4-0001-4001-8001-000000000001",
-      "name": "Is Noop?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        2048,
-        384
-      ],
       "parameters": {
         "conditions": {
           "combinator": "and",
@@ -1173,22 +1163,27 @@
           }
         },
         "options": {}
-      }
+      },
+      "id": "a1b2c3d4-0001-4001-8001-000000000001",
+      "name": "Is Noop?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2272,
+        384
+      ]
     },
     {
-      "id": "d9fb2713-501b-4dbf-92a4-2516ba0cd46e",
-      "name": "Read Pursue Positions",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        208,
-        1500
-      ],
       "parameters": {
         "documentId": {
           "__rl": true,
           "mode": "id",
           "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
         },
         "filtersUI": {
           "values": [
@@ -1198,13 +1193,16 @@
             }
           ]
         },
-        "options": {},
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Positions"
-        }
+        "options": {}
       },
+      "id": "d9fb2713-501b-4dbf-92a4-2516ba0cd46e",
+      "name": "Read Pursue Positions",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2704,
+        528
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -1213,55 +1211,51 @@
       }
     },
     {
+      "parameters": {
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nconst stat = $getWorkflowStaticData('global');\nstat.drafted = 0;\nstat.failed = 0;\nconst enabled = String(settings.draft_enabled || '').toUpperCase() === 'TRUE';\nif (!enabled) return [];\nconst capRaw = parseInt(settings.draft_max_per_run || '3', 10);\nconst cap = (isNaN(capRaw) || capRaw < 1) ? 3 : capRaw;\nfunction slug(s) {\n  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);\n}\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  return r && r.id && !String(r.draft_status || '').trim();\n});\nconst queue = rows.slice(0, cap);\nconst date = new Date().toISOString().slice(0, 10);\nreturn queue.map(function (r) {\n  const company_slug = slug(r.company) || 'company';\n  const role_slug = slug(r.position_title) || 'role';\n  return { json: {\n    position_id: String(r.id),\n    company: r.company || '',\n    position_title: r.position_title || '',\n    job_description: r.job_description || '',\n    requirements: r.requirements || '',\n    eligibility_notes: r.eligibility_notes || '',\n    remote_status: r.remote_status || '',\n    apply_link: r.apply_link || '',\n    ats_vendor: r.ats_vendor || '',\n    fit_score: r.fit_score || '',\n    draft_model: settings.draft_model || 'claude-sonnet-5-5',\n    candidate_profile: settings.candidate_profile || '',\n    drafted_folder_id: settings.drafted_folder_id || '',\n    telegram_chat_id: settings.telegram_chat_id || '',\n    queued_count: queue.length,\n    draft_date: date,\n    company_slug: company_slug,\n    role_slug: role_slug,\n    folder_name: date + '_' + company_slug + '_' + role_slug,\n    file_base: date + '_RJT_' + company_slug + '_' + role_slug\n  } };\n});"
+      },
       "id": "918d1bd3-7091-4bf3-af90-328fde6af2d9",
       "name": "Draft Queue",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        1500
-      ],
-      "parameters": {
-        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nconst stat = $getWorkflowStaticData('global');\nstat.drafted = 0;\nstat.failed = 0;\nconst enabled = String(settings.draft_enabled || '').toUpperCase() === 'TRUE';\nif (!enabled) return [];\nconst capRaw = parseInt(settings.draft_max_per_run || '3', 10);\nconst cap = (isNaN(capRaw) || capRaw < 1) ? 3 : capRaw;\nfunction slug(s) {\n  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);\n}\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  return r && r.id && !String(r.draft_status || '').trim();\n});\nconst queue = rows.slice(0, cap);\nconst date = new Date().toISOString().slice(0, 10);\nreturn queue.map(function (r) {\n  const company_slug = slug(r.company) || 'company';\n  const role_slug = slug(r.position_title) || 'role';\n  return { json: {\n    position_id: String(r.id),\n    company: r.company || '',\n    position_title: r.position_title || '',\n    job_description: r.job_description || '',\n    requirements: r.requirements || '',\n    eligibility_notes: r.eligibility_notes || '',\n    remote_status: r.remote_status || '',\n    apply_link: r.apply_link || '',\n    ats_vendor: r.ats_vendor || '',\n    fit_score: r.fit_score || '',\n    draft_model: settings.draft_model || 'claude-sonnet-5-5',\n    candidate_profile: settings.candidate_profile || '',\n    drafted_folder_id: settings.drafted_folder_id || '',\n    telegram_chat_id: settings.telegram_chat_id || '',\n    queued_count: queue.length,\n    draft_date: date,\n    company_slug: company_slug,\n    role_slug: role_slug,\n    folder_name: date + '_' + company_slug + '_' + role_slug,\n    file_base: date + '_RJT_' + company_slug + '_' + role_slug\n  } };\n});"
-      }
+        2928,
+        528
+      ]
     },
     {
+      "parameters": {
+        "options": {}
+      },
       "id": "8b3e209a-5b30-4a79-a98b-4eb498f6e8cf",
       "name": "Draft Loop",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        660,
-        1500
-      ],
-      "parameters": {
-        "batchSize": 1,
-        "options": {}
-      }
+        3152,
+        528
+      ]
     },
     {
+      "parameters": {
+        "jsCode": "const d = $json;\nconst profile = String(d.candidate_profile || '').trim();\nconst system = [\n  'You write CVs and cover letters for Ayodele Smart Ayomide, an embedded systems and IoT engineer in Abuja, Nigeria, applying to remote roles.',\n  'Rules, all mandatory:',\n  '1. British spelling. No em dashes or en dashes anywhere. No exclamation marks.',\n  '2. Banned: delve, tapestry, testament, landscape, paradigm, game changer, revolutionary, elevate, foster, realm, seamless, cutting edge, robust, holistic, ever evolving, passionate, dynamic, and the pattern not just X but Y.',\n  '3. Plain concrete English. Short sentences. Specifics over adjectives.',\n  '4. Never invent employers, dates, degrees, certifications, tools, metrics or contact details. Use only the profile supplied. If the posting asks for something absent from the profile, answer with the closest true transferable strength and never claim the missing skill.',\n  '5. The CV runs two to three pages of plain text and may include every true profile item that is relevant or adjacent to the posting.',\n  '6. The cover letter is under 300 words. It opens with the role and company, gives one concrete proof point tied to the needs stated in the posting, and closes with a plain line on availability. No address block, no date line, no filler close.',\n  '7. Output strict JSON with exactly two keys, cv_text and cover_letter_text. No prose before or after, no code fences.'\n].join('\\n');\nconst prompt = [\n  'ROLE: ' + d.position_title,\n  'COMPANY: ' + d.company,\n  'ATS: ' + (d.ats_vendor || 'unknown'),\n  'FIT SCORE: ' + d.fit_score,\n  'ELIGIBILITY NOTES: ' + (d.eligibility_notes || 'none'),\n  '',\n  'JOB DESCRIPTION:',\n  String(d.job_description || '').slice(0, 6000),\n  '',\n  'REQUIREMENTS:',\n  String(d.requirements || '').slice(0, 3000),\n  '',\n  'CANDIDATE PROFILE, the only permitted source of facts:',\n  profile,\n  '',\n  'Write the CV tailored to this posting, then the cover letter. Return JSON only.'\n].join('\\n');\nreturn [{ json: Object.assign({}, d, { system: system, prompt: prompt }) }];"
+      },
       "id": "88c5058e-ba45-4e55-9ae7-c6fad4f9b1bf",
       "name": "Draft Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        1280
-      ],
-      "parameters": {
-        "jsCode": "const d = $json;\nconst profile = String(d.candidate_profile || '').trim();\nconst system = [\n  'You write CVs and cover letters for Ayodele Smart Ayomide, an embedded systems and IoT engineer in Abuja, Nigeria, applying to remote roles.',\n  'Rules, all mandatory:',\n  '1. British spelling. No em dashes or en dashes anywhere. No exclamation marks.',\n  '2. Banned: delve, tapestry, testament, landscape, paradigm, game changer, revolutionary, elevate, foster, realm, seamless, cutting edge, robust, holistic, ever evolving, passionate, dynamic, and the pattern not just X but Y.',\n  '3. Plain concrete English. Short sentences. Specifics over adjectives.',\n  '4. Never invent employers, dates, degrees, certifications, tools, metrics or contact details. Use only the profile supplied. If the posting asks for something absent from the profile, answer with the closest true transferable strength and never claim the missing skill.',\n  '5. The CV runs two to three pages of plain text and may include every true profile item that is relevant or adjacent to the posting.',\n  '6. The cover letter is under 300 words. It opens with the role and company, gives one concrete proof point tied to the needs stated in the posting, and closes with a plain line on availability. No address block, no date line, no filler close.',\n  '7. Output strict JSON with exactly two keys, cv_text and cover_letter_text. No prose before or after, no code fences.'\n].join('\\n');\nconst prompt = [\n  'ROLE: ' + d.position_title,\n  'COMPANY: ' + d.company,\n  'ATS: ' + (d.ats_vendor || 'unknown'),\n  'FIT SCORE: ' + d.fit_score,\n  'ELIGIBILITY NOTES: ' + (d.eligibility_notes || 'none'),\n  '',\n  'JOB DESCRIPTION:',\n  String(d.job_description || '').slice(0, 6000),\n  '',\n  'REQUIREMENTS:',\n  String(d.requirements || '').slice(0, 3000),\n  '',\n  'CANDIDATE PROFILE, the only permitted source of facts:',\n  profile,\n  '',\n  'Write the CV tailored to this posting, then the cover letter. Return JSON only.'\n].join('\\n');\nreturn [{ json: Object.assign({}, d, { system: system, prompt: prompt }) }];"
-      }
+        3376,
+        336
+      ]
     },
     {
-      "id": "b66c6631-1f48-41f5-97b3-7148911107ad",
-      "name": "Draft Documents",
-      "type": "@n8n/n8n-nodes-langchain.anthropic",
-      "typeVersion": 1,
-      "position": [
-        1100,
-        1280
-      ],
       "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.draft_model }}"
+        },
         "messages": {
           "values": [
             {
@@ -1269,17 +1263,20 @@
             }
           ]
         },
-        "modelId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "={{ $json.draft_model }}"
-        },
         "options": {
-          "maxTokens": 6000,
           "system": "={{ $json.system }}",
+          "maxTokens": 6000,
           "temperature": 0.4
         }
       },
+      "id": "b66c6631-1f48-41f5-97b3-7148911107ad",
+      "name": "Draft Documents",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        3600,
+        336
+      ],
       "credentials": {
         "anthropicApi": {
           "id": "1WBOjMOSl8hMQ6Zx",
@@ -1288,37 +1285,42 @@
       }
     },
     {
+      "parameters": {
+        "jsCode": "const src = (function () {\n  try { return $('Draft Prompt').item.json; } catch (e) { return $('Draft Prompt').first().json; }\n})();\nfunction extract(j) {\n  if (!j) return '';\n  if (typeof j.text === 'string' && j.text.trim()) return j.text;\n  if (typeof j.content === 'string' && j.content.trim()) return j.content;\n  if (Array.isArray(j.content)) {\n    return j.content.map(function (c) {\n      if (typeof c === 'string') return c;\n      if (c && typeof c.text === 'string') return c.text;\n      return '';\n    }).join('');\n  }\n  if (typeof j.output === 'string' && j.output.trim()) return j.output;\n  if (j.content && typeof j.content === 'object' && typeof j.content.text === 'string') return j.content.text;\n  return '';\n}\nlet raw = extract($json);\nraw = String(raw || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nconst start = raw.indexOf('{');\nconst end = raw.lastIndexOf('}');\nlet cv_text = '';\nlet cover_letter_text = '';\nlet parse_ok = false;\nif (start >= 0 && end > start) {\n  try {\n    const parsed = JSON.parse(raw.slice(start, end + 1));\n    cv_text = String(parsed.cv_text || '').trim();\n    cover_letter_text = String(parsed.cover_letter_text || '').trim();\n    parse_ok = cv_text.length > 0;\n  } catch (e) { parse_ok = false; }\n}\nif (!parse_ok && raw.length > 200) { cv_text = raw; }\nconst stat = $getWorkflowStaticData('global');\nif (parse_ok) { stat.drafted = (stat.drafted || 0) + 1; } else { stat.failed = (stat.failed || 0) + 1; }\nconst application_id = String(src.draft_date || '').replace(/-/g, '') + '_' + String(src.company_slug || 'company') + '_' + String(src.role_slug || 'role').slice(0, 20);\nreturn [{ json: Object.assign({}, src, { cv_text: cv_text, cover_letter_text: cover_letter_text, parse_ok: parse_ok, application_id: application_id }) }];"
+      },
       "id": "8e5c9c3e-c45d-43d6-8192-adc55554a8cd",
       "name": "Parse Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
-        1280
-      ],
-      "parameters": {
-        "jsCode": "const src = (function () {\n  try { return $('Draft Prompt').item.json; } catch (e) { return $('Draft Prompt').first().json; }\n})();\nfunction extract(j) {\n  if (!j) return '';\n  if (typeof j.text === 'string' && j.text.trim()) return j.text;\n  if (typeof j.content === 'string' && j.content.trim()) return j.content;\n  if (Array.isArray(j.content)) {\n    return j.content.map(function (c) {\n      if (typeof c === 'string') return c;\n      if (c && typeof c.text === 'string') return c.text;\n      return '';\n    }).join('');\n  }\n  if (typeof j.output === 'string' && j.output.trim()) return j.output;\n  if (j.content && typeof j.content === 'object' && typeof j.content.text === 'string') return j.content.text;\n  return '';\n}\nlet raw = extract($json);\nraw = String(raw || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nconst start = raw.indexOf('{');\nconst end = raw.lastIndexOf('}');\nlet cv_text = '';\nlet cover_letter_text = '';\nlet parse_ok = false;\nif (start >= 0 && end > start) {\n  try {\n    const parsed = JSON.parse(raw.slice(start, end + 1));\n    cv_text = String(parsed.cv_text || '').trim();\n    cover_letter_text = String(parsed.cover_letter_text || '').trim();\n    parse_ok = cv_text.length > 0;\n  } catch (e) { parse_ok = false; }\n}\nif (!parse_ok && raw.length > 200) { cv_text = raw; }\nconst stat = $getWorkflowStaticData('global');\nif (parse_ok) { stat.drafted = (stat.drafted || 0) + 1; } else { stat.failed = (stat.failed || 0) + 1; }\nconst application_id = String(src.draft_date || '').replace(/-/g, '') + '_' + String(src.company_slug || 'company') + '_' + String(src.role_slug || 'role').slice(0, 20);\nreturn [{ json: Object.assign({}, src, { cv_text: cv_text, cover_letter_text: cover_letter_text, parse_ok: parse_ok, application_id: application_id }) }];"
-      }
+        3952,
+        336
+      ]
     },
     {
-      "id": "eae54127-1e74-443d-871f-13dae4a17b4b",
-      "name": "Create App Folder",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
-      "position": [
-        1540,
-        1280
-      ],
       "parameters": {
+        "resource": "folder",
+        "name": "={{ $json.folder_name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
         "folderId": {
           "__rl": true,
           "mode": "id",
           "value": "={{ $json.drafted_folder_id }}"
         },
-        "name": "={{ $json.folder_name }}",
-        "options": {},
-        "resource": "folder"
+        "options": {}
       },
+      "id": "eae54127-1e74-443d-871f-13dae4a17b4b",
+      "name": "Create App Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4176,
+        336
+      ],
       "credentials": {
         "googleDriveOAuth2Api": {
           "id": "GewTHQg71W2Q833j",
@@ -1327,20 +1329,18 @@
       }
     },
     {
+      "parameters": {
+        "folderId": "={{ $('Create App Folder').item.json.id }}",
+        "title": "={{ $('Parse Draft').item.json.file_base + '_CV_v1' }}"
+      },
       "id": "9eb56a0d-7f54-45c5-ae0d-8eea1815b98f",
       "name": "Create CV Doc",
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
       "position": [
-        1760,
-        1280
+        4400,
+        336
       ],
-      "parameters": {
-        "folderId": "={{ $('Create App Folder').item.json.id }}",
-        "operation": "create",
-        "resource": "document",
-        "title": "={{ $('Parse Draft').item.json.file_base + '_CV_v1' }}"
-      },
       "credentials": {
         "googleDocsOAuth2Api": {
           "id": "qXCweepN4QZaakq5",
@@ -1349,30 +1349,26 @@
       }
     },
     {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Parse Draft').item.json.cv_text }}"
+            }
+          ]
+        }
+      },
       "id": "3f843ece-9735-4e41-9e30-ca212d4c2abc",
       "name": "Write CV Text",
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
       "position": [
-        1980,
-        1280
+        4624,
+        336
       ],
-      "parameters": {
-        "actionsUi": {
-          "actionFields": [
-            {
-              "action": "insert",
-              "index": 0,
-              "locationChoice": "endOfSegmentLocation",
-              "object": "text",
-              "text": "={{ $('Parse Draft').item.json.cv_text }}"
-            }
-          ]
-        },
-        "documentURL": "={{ $json.id }}",
-        "operation": "update",
-        "resource": "document"
-      },
       "credentials": {
         "googleDocsOAuth2Api": {
           "id": "qXCweepN4QZaakq5",
@@ -1381,20 +1377,18 @@
       }
     },
     {
+      "parameters": {
+        "folderId": "={{ $('Create App Folder').item.json.id }}",
+        "title": "={{ $('Parse Draft').item.json.file_base + '_CoverLetter_v1' }}"
+      },
       "id": "5176e942-7378-4dcb-9760-2abc6e540ffa",
       "name": "Create Cover Letter Doc",
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
       "position": [
-        2200,
-        1280
+        4848,
+        336
       ],
-      "parameters": {
-        "folderId": "={{ $('Create App Folder').item.json.id }}",
-        "operation": "create",
-        "resource": "document",
-        "title": "={{ $('Parse Draft').item.json.file_base + '_CoverLetter_v1' }}"
-      },
       "credentials": {
         "googleDocsOAuth2Api": {
           "id": "qXCweepN4QZaakq5",
@@ -1403,30 +1397,26 @@
       }
     },
     {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Parse Draft').item.json.cover_letter_text }}"
+            }
+          ]
+        }
+      },
       "id": "05fff1a4-2ed3-4bd8-aa9e-8a467513df07",
       "name": "Write Cover Letter Text",
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
       "position": [
-        2420,
-        1280
+        5072,
+        336
       ],
-      "parameters": {
-        "actionsUi": {
-          "actionFields": [
-            {
-              "action": "insert",
-              "index": 0,
-              "locationChoice": "endOfSegmentLocation",
-              "object": "text",
-              "text": "={{ $('Parse Draft').item.json.cover_letter_text }}"
-            }
-          ]
-        },
-        "documentURL": "={{ $json.id }}",
-        "operation": "update",
-        "resource": "document"
-      },
       "credentials": {
         "googleDocsOAuth2Api": {
           "id": "qXCweepN4QZaakq5",
@@ -1435,15 +1425,18 @@
       }
     },
     {
-      "id": "4726e300-55bf-4f99-9189-e4757376fdd5",
-      "name": "Record Application",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        2640,
-        1280
-      ],
       "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Applications"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
@@ -1661,19 +1654,16 @@
             }
           ]
         },
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
-        },
-        "operation": "append",
-        "options": {},
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Applications"
-        }
+        "options": {}
       },
+      "id": "4726e300-55bf-4f99-9189-e4757376fdd5",
+      "name": "Record Application",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5296,
+        336
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -1682,15 +1672,18 @@
       }
     },
     {
-      "id": "01a7fc47-198d-42eb-b5a0-2d4952b9fdae",
-      "name": "Mark Position Drafted",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        3080,
-        1500
-      ],
       "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "matchingColumns": [
@@ -1731,19 +1724,16 @@
             }
           ]
         },
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
-        },
-        "operation": "update",
-        "options": {},
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Positions"
-        }
+        "options": {}
       },
+      "id": "01a7fc47-198d-42eb-b5a0-2d4952b9fdae",
+      "name": "Mark Position Drafted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5520,
+        496
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -1752,28 +1742,31 @@
       }
     },
     {
+      "parameters": {
+        "jsCode": "const stat = $getWorkflowStaticData('global');\nconst drafted = stat.drafted || 0;\nconst failed = stat.failed || 0;\nlet queued = 0;\ntry { queued = $('Draft Queue').all().length; } catch (e) { queued = 0; }\nconst stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';\nreturn [\n  { json: { key: 'draft_last_run', value: stamp } },\n  { json: { key: 'draft_scored_last_run', value: String(queued) } },\n  { json: { key: 'draft_created_last_run', value: String(drafted) } },\n  { json: { key: 'draft_failed_last_run', value: String(failed) } }\n];"
+      },
       "id": "d637c2ac-d960-4720-9a46-b8d910a7a59f",
       "name": "Draft Stats",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        1700
-      ],
-      "parameters": {
-        "jsCode": "const stat = $getWorkflowStaticData('global');\nconst drafted = stat.drafted || 0;\nconst failed = stat.failed || 0;\nlet queued = 0;\ntry { queued = $('Draft Queue').all().length; } catch (e) { queued = 0; }\nconst stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';\nreturn [\n  { json: { key: 'draft_last_run', value: stamp } },\n  { json: { key: 'draft_scored_last_run', value: String(queued) } },\n  { json: { key: 'draft_created_last_run', value: String(drafted) } },\n  { json: { key: 'draft_failed_last_run', value: String(failed) } }\n];"
-      }
+        3376,
+        528
+      ]
     },
     {
-      "id": "eeb5eba9-2d45-4e07-8e5a-5a28ab041371",
-      "name": "Update Draft Settings",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1100,
-        1700
-      ],
       "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Settings"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "matchingColumns": [
@@ -1804,17 +1797,89 @@
             }
           ]
         },
+        "options": {}
+      },
+      "id": "eeb5eba9-2d45-4e07-8e5a-5a28ab041371",
+      "name": "Update Draft Settings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3664,
+        528
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const stat = $getWorkflowStaticData('global');\nconst drafted = stat.drafted || 0;\nlet chat = '';\ntry { chat = String($('Draft Queue').first().json.telegram_chat_id || '').trim(); } catch (e) { chat = ''; }\nif (!chat || drafted === 0) return [];\nconst msg = 'Remote Job Tracker: ' + drafted + ' draft application(s) ready for approval.\\nOpen the Applications tab: https://docs.google.com/spreadsheets/d/15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U/edit';\nreturn [{ json: { chat_id: chat, message: msg } }];"
+      },
+      "id": "7ec66e6d-24ff-4e52-a79a-81a338e3f723",
+      "name": "Notify Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3952,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "0813f0f3-dddd-445e-8165-e826d85bbeac",
+      "name": "Notify Draft Ready",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4176,
+        528
+      ],
+      "webhookId": "f1af4f1f-d435-4726-9c41-21fe11082dd2",
+      "credentials": {
+        "telegramApi": {
+          "id": "A0jSB06rxsNH0Wey",
+          "name": "FineMeRemoteJobBot"
+        }
+      }
+    },
+    {
+      "id": "1506f7c8-3dd1-4a25-b19f-bfd301e1b11a",
+      "name": "Read Approved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        2100
+      ],
+      "parameters": {
         "documentId": {
           "__rl": true,
           "mode": "id",
           "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
         },
-        "operation": "update",
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "approval_status",
+              "lookupValue": "approved"
+            }
+          ]
+        },
         "options": {},
         "sheetName": {
           "__rl": true,
           "mode": "name",
-          "value": "Settings"
+          "value": "Applications"
         }
       },
       "credentials": {
@@ -1825,40 +1890,477 @@
       }
     },
     {
-      "id": "7ec66e6d-24ff-4e52-a79a-81a338e3f723",
-      "name": "Notify Gate",
+      "id": "360f2fe4-f7f0-4bfe-8f13-023b8fc5eb41",
+      "name": "Approval Gate",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
-        1700
+        440,
+        2100
       ],
       "parameters": {
-        "jsCode": "const stat = $getWorkflowStaticData('global');\nconst drafted = stat.drafted || 0;\nlet chat = '';\ntry { chat = String($('Draft Queue').first().json.telegram_chat_id || '').trim(); } catch (e) { chat = ''; }\nif (!chat || drafted === 0) return [];\nconst msg = 'Remote Job Tracker: ' + drafted + ' draft application(s) ready for approval.\\nOpen the Applications tab: https://docs.google.com/spreadsheets/d/15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U/edit';\nreturn [{ json: { chat_id: chat, message: msg } }];"
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nconst nameSlug = String(settings.candidate_name_slug || 'SmartAyomideAyodele');\nconst approvedFolder = String(settings.approved_folder_id || '');\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  if (!r || !r.application_id) return false;\n  if (String(r.approval_status || '').toLowerCase() !== 'approved') return false;\n  return String(r.submission_status || '').toLowerCase() !== 'ready_to_submit';\n});\nconst NOISE = ['Remote', 'FullyRemote', 'Hybrid', 'Onsite', 'FullTime', 'PartTime', 'Contract', 'Urgent', 'Hiring'];\nfunction pascal(s) {\n  let out = String(s || 'Role').replace(/[^A-Za-z0-9 ]+/g, ' ').split(' ').filter(Boolean).map(function (w) {\n    return w.charAt(0).toUpperCase() + w.slice(1);\n  }).join('');\n  let changed = true;\n  while (changed) {\n    changed = false;\n    for (const w of NOISE) {\n      if (out.length > w.length && out.slice(-w.length) === w) { out = out.slice(0, -w.length); changed = true; }\n    }\n  }\n  return out || 'Role';\n}\nreturn rows.map(function (r) {\n  const title = pascal(r.position_title);\n  return { json: {\n    application_id: String(r.application_id),\n    position_id: String(r.position_id || ''),\n    company: r.company || '',\n    position_title: r.position_title || '',\n    drive_folder_id: String(r.drive_folder_id || ''),\n    cv_doc_id: String(r.cv_doc_id || ''),\n    cover_letter_doc_id: String(r.cover_letter_doc_id || ''),\n    approved_folder_id: approvedFolder,\n    cv_name: nameSlug + '_' + title + 'CV',\n    cover_name: nameSlug + '_' + title + 'CoverLetter'\n  } };\n});"
       }
     },
     {
-      "id": "0813f0f3-dddd-445e-8165-e826d85bbeac",
-      "name": "Notify Draft Ready",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
+      "id": "e19d277e-e039-4f15-a900-69bd12569596",
+      "name": "Approval Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
       "position": [
-        1540,
-        1700
+        660,
+        2100
       ],
       "parameters": {
-        "additionalFields": {
-          "appendAttribution": false,
-          "disable_web_page_preview": true
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "c6f24d7d-27b1-4632-b103-95e26df884b4",
+      "name": "Move App Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        880,
+        1900
+      ],
+      "parameters": {
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.drive_folder_id }}"
         },
-        "chatId": "={{ $json.chat_id }}",
-        "text": "={{ $json.message }}"
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.approved_folder_id }}"
+        },
+        "operation": "move",
+        "options": {},
+        "resource": "file"
       },
-      "webhookId": "f1af4f1f-d435-4726-9c41-21fe11082dd2",
       "credentials": {
-        "telegramApi": {
-          "id": "4GVZMg2yORPOnzUi",
-          "name": "EcoMini Bot"
+        "googleDriveOAuth2Api": {
+          "id": "GewTHQg71W2Q833j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "f3702e0d-dfef-430c-ba7b-dc6f7c9e632f",
+      "name": "Mark Approved Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        1900
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "application_id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "application_id",
+              "id": "application_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "submission_status",
+              "id": "submission_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "approved_at",
+              "id": "approved_at",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "last_updated",
+              "id": "last_updated",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "application_id": "={{ $('Approval Gate').item.json.application_id }}",
+            "submission_status": "ready_to_submit",
+            "approved_at": "={{ $now.toISO() }}",
+            "last_updated": "={{ $now.toISO() }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Applications"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "1888fbab-61e5-42ae-8df7-02e146f7529e",
+      "name": "Read Expiring",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        2400
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "scored"
+            }
+          ]
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "47da2cf3-3179-4778-b57e-b76203270c1f",
+      "name": "Expiry Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        2400
+      ],
+      "parameters": {
+        "jsCode": "const today = new Date().toISOString().slice(0, 10);\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  if (!r || !r.id) return false;\n  const d = String(r.deadline || '').trim();\n  const m = d.match(/(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (!m) return false;\n  if (String(r.status || '').toLowerCase() === 'expired') return false;\n  return m[0] < today;\n});\nreturn rows.map(function (r) {\n  return { json: { id: String(r.id), status: 'expired', notes: (String(r.notes || '') + ' | expired ' + today).slice(0, 480) } };\n});",
+        "alwaysOutputData": true
+      }
+    },
+    {
+      "id": "34176e1b-3527-4a7d-8eed-ef3430947667",
+      "name": "Mark Expired",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        2400
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "id",
+              "id": "id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "notes",
+              "id": "notes",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "id": "={{ $json.id }}",
+            "notes": "={{ $json.notes }}",
+            "status": "={{ $json.status }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        },
+        "alwaysOutputData": true
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "41ab25db-19a3-46ca-889f-d409a5bb545b",
+      "name": "Read Reminder Candidates",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        2400
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "scored"
+            }
+          ]
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "d645484f-672b-4070-8842-a210d3065ae9",
+      "name": "Reminder Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        2400
+      ],
+      "parameters": {
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nif (String(settings.reminder_enabled || '').toUpperCase() !== 'TRUE') return [];\nconst intervals = String(settings.reminder_intervals_days || '14,7,3,1')\n  .split(',').map(function (v) { return parseInt(v, 10); })\n  .filter(function (n) { return !isNaN(n) && n > 0; })\n  .sort(function (a, b) { return b - a; });\nif (intervals.length === 0) return [];\nconst threshold = parseInt(settings.reminder_high_value_score || '85', 10);\nconst to = String(settings.reminder_recipient || settings.candidate_email || '').trim();\nif (!to) return [];\nconst NICHE = ['qa', 'test', 'quality', 'rlhf', 'ai data', 'annotation', 'annotator', 'evaluator', 'evaluation', 'technical support', 'documentation', 'operations', 'energy', 'climate', 'firmware', 'embedded', 'iot'];\nconst today = new Date();\ntoday.setHours(0, 0, 0, 0);\nconst out = [];\nfor (const item of $input.all()) {\n  const r = item.json || {};\n  if (!r.id) continue;\n  const m = String(r.deadline || '').match(/(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (!m) continue;\n  const due = new Date(m[0] + 'T00:00:00Z');\n  const daysLeft = Math.round((due - today) / 86400000);\n  if (isNaN(daysLeft) || daysLeft < 0) continue;\n  const stage = intervals.find(function (v) { return daysLeft <= v; });\n  if (!stage) continue;\n  const stored = parseInt(r.reminder_stage, 10);\n  if (!isNaN(stored) && stored <= stage) continue;\n  const score = Number(r.fit_score);\n  const hay = (String(r.position_title || '') + ' ' + String(r.company || '') + ' ' + String(r.category || '')).toLowerCase();\n  const nicheHit = NICHE.some(function (w) { return hay.indexOf(w) >= 0; });\n  const highValue = (score >= threshold) || nicheHit;\n  const title = String(r.position_title || 'role');\n  const company = String(r.company || 'a company');\n  const link = String(r.apply_link || '');\n  const draft = String(r.draft_status || '').trim() || 'not drafted yet';\n  const subject = (highValue ? 'Urgent: ' : '') + title + ' at ' + company + ' closes in ' + daysLeft + ' day' + (daysLeft === 1 ? '' : 's');\n  const lines = [\n    'Hi Ayodele,',\n    '',\n    company + ' is advertising ' + title + '. The deadline is ' + m[0] + ', ' + daysLeft + ' day' + (daysLeft === 1 ? '' : 's') + ' out.',\n    '',\n    'Fit score: ' + (isNaN(score) ? 'unscored' : score) + (highValue ? ' (high value for your niche)' : ''),\n    'Draft: ' + draft,\n    link ? 'Apply: ' + link : 'Apply link: needs a manual check in the sheet',\n    '',\n    'Sheet: https://docs.google.com/spreadsheets/d/15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U/edit',\n    '',\n    'Reminders go out at ' + intervals.join(', ') + ' days before a deadline.'\n  ];\n  out.push({ json: { to: to, subject: subject, body: lines.join('\\n'), id: String(r.id), stage: String(stage) } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "b594b2e5-598e-4aeb-b47e-d06f1488d22c",
+      "name": "Reminder Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        2400
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "717a6d74-a750-40d2-9250-a4b871c135dc",
+      "name": "Build Reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        2200
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nreturn [{ json: { to: d.to, subject: d.subject, body: d.body, id: d.id, stage: d.stage } }];"
+      }
+    },
+    {
+      "id": "f407fdcd-5ac5-46c3-97cb-203a0fb90697",
+      "name": "Send Gmail Reminder",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        2200
+      ],
+      "parameters": {
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        },
+        "resource": "message",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}"
+      },
+      "webhookId": "3154b32c-7d55-4498-9c28-9d130ba936f8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U5DD9YbGCER7pVwP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "b93eda8a-e3f5-4136-8b5c-fdd5f5930e81",
+      "name": "Mark Reminded",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1980,
+        2200
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "id",
+              "id": "id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "reminder_stage",
+              "id": "reminder_stage",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "id": "={{ $('Build Reminder').item.json.id }}",
+            "reminder_stage": "={{ $('Build Reminder').item.json.stage }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Positions"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "25ba85d1-51b7-4fee-a7a5-e6e4cb3fda66",
+      "name": "Rename CV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1100,
+        1900
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "jsonBody": "={\"name\":\"{{ $('Approval Gate').item.json.cv_name }}\"}",
+        "method": "PATCH",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Approval Gate').item.json.cv_doc_id }}?fields=id,name"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GewTHQg71W2Q833j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "9bc58895-4b0d-46f6-8217-1921d5fd725a",
+      "name": "Rename Cover Letter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1320,
+        1900
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "jsonBody": "={\"name\":\"{{ $('Approval Gate').item.json.cover_name }}\"}",
+        "method": "PATCH",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Approval Gate').item.json.cover_letter_doc_id }}?fields=id,name"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GewTHQg71W2Q833j",
+          "name": "Google Drive account"
         }
       }
     }
@@ -2025,6 +2527,11 @@
         [
           {
             "node": "Fit Gate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Approved",
             "type": "main",
             "index": 0
           }
@@ -2467,6 +2974,190 @@
         [
           {
             "node": "Draft Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Approved": {
+      "main": [
+        [
+          {
+            "node": "Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "Approval Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Loop": {
+      "main": [
+        [
+          {
+            "node": "Read Expiring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move App Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Approved Row": {
+      "main": [
+        [
+          {
+            "node": "Approval Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Expiring": {
+      "main": [
+        [
+          {
+            "node": "Expiry Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expiry Gate": {
+      "main": [
+        [
+          {
+            "node": "Mark Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Expired": {
+      "main": [
+        [
+          {
+            "node": "Read Reminder Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Reminder Candidates": {
+      "main": [
+        [
+          {
+            "node": "Reminder Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminder Gate": {
+      "main": [
+        [
+          {
+            "node": "Reminder Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminder Loop": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Build Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Reminder": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Gmail Reminder": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Reminded": {
+      "main": [
+        [
+          {
+            "node": "Reminder Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move App Folder": {
+      "main": [
+        [
+          {
+            "node": "Rename CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename CV": {
+      "main": [
+        [
+          {
+            "node": "Rename Cover Letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename Cover Letter": {
+      "main": [
+        [
+          {
+            "node": "Mark Approved Row",
             "type": "main",
             "index": 0
           }
