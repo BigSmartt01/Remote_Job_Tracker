@@ -33,7 +33,9 @@
           "mode": "name",
           "value": "Settings"
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "waitBetweenTries": 20000
       },
       "id": "a40fbed7-fa8b-4458-91ce-e86089888fc5",
@@ -66,7 +68,9 @@
           "mode": "name",
           "value": "Processed Posts"
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "waitBetweenTries": 20000
       },
       "id": "8baff575-90de-439e-922c-10a26024b074",
@@ -710,7 +714,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "waitBetweenTries": 20000
       },
       "id": "8a94f0cb-1bbe-4cd4-8585-a1ac2eca3bdf",
@@ -1206,7 +1212,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "waitBetweenTries": 20000
       },
       "id": "d9fb2713-501b-4dbf-92a4-2516ba0cd46e",
@@ -1892,7 +1900,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
@@ -2071,7 +2081,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
@@ -2201,7 +2213,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
@@ -2421,7 +2435,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
@@ -2838,7 +2854,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
@@ -3022,7 +3040,9 @@
             }
           ]
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
@@ -3188,7 +3208,9 @@
           "mode": "id",
           "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
         },
-        "options": {},
+        "options": {
+          "waitBetweenTries": 20000
+        },
         "sheetName": {
           "__rl": true,
           "mode": "name",
