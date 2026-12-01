@@ -43,7 +43,7 @@
         448,
         592
       ],
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -76,7 +76,7 @@
         592
       ],
       "alwaysOutputData": true,
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -718,7 +718,7 @@
         640
       ],
       "alwaysOutputData": true,
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -1212,7 +1212,7 @@
         2704,
         528
       ],
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -1894,7 +1894,7 @@
           "value": "Applications"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -2072,7 +2072,7 @@
           "value": "Positions"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "alwaysOutputData": true,
@@ -2201,7 +2201,7 @@
           "value": "Positions"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -2419,7 +2419,7 @@
           "value": "Applications"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -2439,7 +2439,7 @@
         2700
       ],
       "parameters": {
-        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k) settings[k] = j.value;\n}\nif (String(settings.outreach_enabled || '').toUpperCase() !== 'TRUE') return [];\nconst capRaw = parseInt(settings.outreach_max_per_run || '3', 10);\nconst cap = (isNaN(capRaw) || capRaw < 1) ? 3 : capRaw;\nconst date = new Date().toISOString().slice(0, 10);\nconst byPos = {};\nfor (const p of $input.all()) {\n  const j = p.json || {};\n  if (j.id) byPos[String(j.id)] = j;\n}\nfunction slug(s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '').slice(0, 24); }\nlet apps = [];\ntry { apps = $('Read Outreach Candidates').all().map(function (i) { return i.json; }); } catch (e) { apps = []; }\nconst rows = apps.filter(function (r) {\n  if (!r || !r.application_id) return false;\n  if (String(r.outreach_status || '').trim()) return false;\n  if (String(r.approval_status || '').toLowerCase() !== 'approved') return false;\n  return !!byPos[String(r.position_id || '')];\n}).slice(0, cap);\nreturn rows.map(function (r) {\n  const p = byPos[String(r.position_id)] || {};\n  return { json: {\n    outreach_id: 'out_' + date.replace(/-/g, '') + '_' + slug(r.position_id || r.application_id),\n    date_created: date,\n    application_id: String(r.application_id),\n    position_id: String(r.position_id || ''),\n    company: r.company || p.company || '',\n    position_title: r.position_title || p.position_title || '',\n    ats_vendor: r.ats_vendor || p.ats_vendor || '',\n    apply_link: r.apply_link || p.apply_link || '',\n    fit_score: r.fit_score || p.fit_score || '',\n    cv_doc_url: r.cv_doc_url || '',\n    cover_letter_doc_url: r.cover_letter_doc_url || '',\n    deadline: String(p.deadline || ''),\n    draft_model: String(settings.outreach_model || 'claude-sonnet-5-5'),\n    candidate_profile: String(settings.candidate_profile || ''),\n    sender_email: String(settings.outreach_sender_email || ''),\n    job_description: String(p.job_description || ''),\n    requirements: String(p.requirements || ''),\n    eligibility_notes: String(p.eligibility_notes || '')\n  } };\n});"
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k && j.value !== undefined && j.value !== null && String(j.value).trim() !== '') settings[k] = j.value;\n}\nif (String(settings.outreach_enabled || '').toUpperCase() !== 'TRUE') return [];\nconst capRaw = parseInt(settings.outreach_max_per_run || '3', 10);\nconst cap = (isNaN(capRaw) || capRaw < 1) ? 3 : capRaw;\nconst date = new Date().toISOString().slice(0, 10);\nconst byPos = {};\nfor (const p of $input.all()) {\n  const j = p.json || {};\n  if (j.id) byPos[String(j.id)] = j;\n}\nfunction slug(s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '').slice(0, 24); }\nlet apps = [];\ntry { apps = $('Read Outreach Candidates').all().map(function (i) { return i.json; }); } catch (e) { apps = []; }\nconst seen = {};\nconst rows = apps.filter(function (r) {\n  if (!r || !r.application_id) return false;\n  const key = String(r.position_id || r.application_id);\n  if (String(r.outreach_status || '').trim()) return false;\n  if (String(r.approval_status || '').toLowerCase() !== 'approved') return false;\n  if (seen[key]) return false;\n  seen[key] = true;\n  return !!byPos[String(r.position_id || '')];\n}).slice(0, cap);\nreturn rows.map(function (r) {\n  const p = byPos[String(r.position_id)] || {};\n  return { json: {\n    outreach_id: 'out_' + date.replace(/-/g, '') + '_' + slug(r.position_id || r.application_id),\n    date_created: date,\n    application_id: String(r.application_id),\n    position_id: String(r.position_id || ''),\n    company: r.company || p.company || '',\n    position_title: r.position_title || p.position_title || '',\n    ats_vendor: r.ats_vendor || p.ats_vendor || '',\n    apply_link: r.apply_link || p.apply_link || '',\n    fit_score: r.fit_score || p.fit_score || '',\n    cv_doc_url: r.cv_doc_url || '',\n    cover_letter_doc_url: r.cover_letter_doc_url || '',\n    deadline: String(p.deadline || ''),\n    draft_model: String(settings.outreach_model || 'claude-sonnet-5-5'),\n    candidate_profile: String(settings.candidate_profile || ''),\n    sender_email: String(settings.outreach_sender_email || ''),\n    job_description: String(p.job_description || ''),\n    requirements: String(p.requirements || ''),\n    eligibility_notes: String(p.eligibility_notes || '')\n  } };\n});"
       },
       "alwaysOutputData": false
     },
@@ -2835,7 +2835,7 @@
           "value": "Outreach"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -3018,7 +3018,7 @@
           "value": "Outreach"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
@@ -3183,7 +3183,7 @@
           "value": "Positions"
         }
       },
-      "retryOnFail": true,
+      "retryOnFail": false,
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "credentials": {
