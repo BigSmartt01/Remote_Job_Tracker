@@ -44,3 +44,15 @@
 - New Positions column: reminder_stage.
 - Added the sixth canvas group, Approval and reminders, anchored off Log Complete.
 - Spec in docs/phase4_approval_reminders_spec.md.
+
+## 2026-12-01 - Stage 5 outreach plus reply detection (live, unverified)
+
+- Outreach chain: approved Applications rows get a posting grounded first touch email drafted by the model, stored in a new Outreach tab (19 columns). Sending is gated on approval_status = approved, a contact email, and outreach_send_enabled = TRUE (seeded FALSE, nothing leaves until flipped).
+- Contact discovery is posting text only: an email regex over the posting, else contact_source = missing and the send gate refuses the row. No guessed addresses anywhere.
+- Dispatch plus follow-ups: Send Gate caps per run, Followup Gate fires on followup_due at outreach_followup_days intervals up to outreach_max_followups stages. Subjects are Re: originals, not true thread replies.
+- Reply detection: Check Inbox Replies scans the last 7 days of mail, Match Replies pairs sender addresses against sent rows, Mark Replied flips reply_status to replied which stops the follow-up gate. Record Reply Full fetches the body for the handoff.
+- CRM and WhatsApp handoffs exist as pending_credential stubs: they need a Twenty API key plus base URL and a WhatsApp Cloud API sender before they do anything real.
+- Reliability: every sheet read retries with a 20s wait between tries after repeated 429 aborts. Root cause is quota pressure (around fourteen reads per run on a 60 per minute ceiling). Collapsing the repeated Positions reads is the real fix, logged in improvements.
+- Verification status: NOT verified end to end. Runs keep dying on Sheets 429 before the outreach chain. Fixed along the way: Outreach Gate blank key bug, candidate dedupe, loop wiring, six canvas groups. The proof (an Outreach row) is still missing.
+- Workflow is 94 nodes in 8 groups: Config read, Positions write, Run stats, Fit scoring, Drafting, Approval and expiry, Reminders and replies, Outreach.
+- Spec in docs/stage5_outreach_spec.md. Node groups in docs/node_groups.md.

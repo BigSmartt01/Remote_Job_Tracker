@@ -2338,6 +2338,7 @@
           "value": "Positions"
         }
       },
+      "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "vBYGqwZZrVR1UbAV",
@@ -3204,6 +3205,174 @@
           "name": "Google Sheets account"
         }
       }
+    },
+    {
+      "id": "febc1443-cccf-46de-a905-a637a6ae181d",
+      "name": "Check Inbox Replies",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3088,
+        1488
+      ],
+      "parameters": {
+        "limit": 50,
+        "operation": "getAll",
+        "resource": "message",
+        "simple": true,
+        "filters": {
+          "q": "newer_than:7d -subject:Re"
+        }
+      },
+      "webhookId": "9613b641-d421-48ec-a482-a67a3ad85d7e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U5DD9YbGCER7pVwP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "9b4af406-8d2c-4e0d-9501-cd20a85e4cdf",
+      "name": "Match Replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        1488
+      ],
+      "parameters": {
+        "jsCode": "const settings = {};\nfor (const it of $('Read Settings').all()) {\n  const j = it.json || {};\n  const k = String(j.key || '').trim();\n  if (k && j.value !== undefined && j.value !== null && String(j.value).trim() !== '') settings[k] = j.value;\n}\nlet sent = [];\ntry { sent = $('Read Outreach Approved').all().map(function (i) { return i.json; }); } catch (e) { sent = []; }\nsent = sent.filter(function (s) { return String(s.send_status || '') === 'sent' && String(s.reply_status || '').toLowerCase() !== 'replied'; });\nconst live = $input.all().map(function (i) { return i.json; });\nconst seen = {};\nconst out = [];\nfor (const m of live) {\n  const subj = String(m.Subject || m.subject || '');\n  if (/^re:/i.test(subj.trim())) continue;\n  const from = String(m.From || m.from || '');\n  const addr = (from.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i) || [''])[0].toLowerCase();\n  if (!addr || seen[addr]) continue;\n  const hit = sent.filter(function (s) { return String(s.contact_email || '').toLowerCase() === addr; })[0];\n  if (!hit) continue;\n  seen[addr] = true;\n  out.push({ json: {\n    outreach_id: String(hit.outreach_id || ''),\n    application_id: String(hit.application_id || ''),\n    company: hit.company || '',\n    position_title: hit.position_title || '',\n    contact_email: addr,\n    contact_name: hit.contact_name || '',\n    reply_subject: subj,\n    reply_snippet: String(m.snippet || ''),\n    reply_message_id: String(m.id || ''),\n    reply_thread_id: String(m.threadId || ''),\n    reply_date: String(m.internalDate || '')\n  } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "b11e3717-f9ea-4f76-b188-a1d5effb48c7",
+      "name": "Mark Replied",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3760,
+        1488
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "outreach_id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "outreach_id",
+              "id": "outreach_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "reply_status",
+              "id": "reply_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "send_status",
+              "id": "send_status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": false,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "last_updated",
+              "id": "last_updated",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "last_updated": "={{ $now.toISO() }}",
+            "outreach_id": "={{ $json.outreach_id }}",
+            "reply_status": "replied",
+            "send_status": "replied"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "15bmYotUfHP8L6trzJA_l3k8C4EJuQL_zCcMfWkpih6U"
+        },
+        "operation": "update",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vBYGqwZZrVR1UbAV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "03a37ba2-1f30-4034-b254-a926ace3168a",
+      "name": "Record Reply Full",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3984,
+        1488
+      ],
+      "parameters": {
+        "operation": "get",
+        "resource": "message",
+        "simple": false,
+        "messageId": "={{ $json.reply_message_id }}"
+      },
+      "webhookId": "f1ececf6-a8c0-4840-92e9-15811dcf4388",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U5DD9YbGCER7pVwP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "4e18bbd6-4edd-4129-a88a-27897d10ac19",
+      "name": "Reply CRM Handoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4208,
+        1488
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst body = String(r.text || r.snippet || '').slice(0, 2000);\nreturn [{ json: {\n  provider: 'twenty',\n  status: 'pending_credential',\n  outreach_id: $('Match Replies').first().json.outreach_id,\n  application_id: $('Match Replies').first().json.application_id,\n  company: $('Match Replies').first().json.company,\n  position_title: $('Match Replies').first().json.position_title,\n  contact_email: $('Match Replies').first().json.contact_email,\n  contact_name: $('Match Replies').first().json.contact_name,\n  reply_subject: $('Match Replies').first().json.reply_subject,\n  reply_snippet: body.slice(0, 500),\n  reply_thread_id: $('Match Replies').first().json.reply_thread_id\n} }];"
+      }
+    },
+    {
+      "id": "9172f191-3eab-4bd1-96c8-f46420cc67d5",
+      "name": "Reply WhatsApp Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4432,
+        1488
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst line = 'Reply from ' + (r.company || 'a company') + ' (' + (r.position_title || 'role') + ') from ' + (r.contact_email || 'unknown') + ': ' + String(r.reply_subject || '').slice(0, 80);\nreturn [{ json: { provider: 'whatsapp', status: 'pending_credential', alert_text: line, outreach_id: r.outreach_id } }];"
+      }
     }
   ],
   "connections": {
@@ -3916,18 +4085,6 @@
         ]
       ]
     },
-    "Reminder Loop": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Build Reminder",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Build Reminder": {
       "main": [
         [
@@ -3955,6 +4112,11 @@
         [
           {
             "node": "Reminder Loop",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Inbox Replies",
             "type": "main",
             "index": 0
           }
@@ -4229,6 +4391,68 @@
         [
           {
             "node": "Read Outreach Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Inbox Replies": {
+      "main": [
+        [
+          {
+            "node": "Match Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Replies": {
+      "main": [
+        [
+          {
+            "node": "Mark Replied",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Record Reply Full",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Reply Full": {
+      "main": [
+        [
+          {
+            "node": "Reply CRM Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Reply CRM Handoff": {
+      "main": [
+        [
+          {
+            "node": "Reply WhatsApp Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminder Loop": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Build Reminder",
             "type": "main",
             "index": 0
           }

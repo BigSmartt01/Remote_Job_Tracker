@@ -40,6 +40,16 @@ Subject under nine words, output as JSON alongside the body.
 
 `followup_stage` and `followup_due` on the row are what stop the daily cron from double sending: a follow-up only fires when `followup_due` is today or earlier and the stage is under the cap.
 
+## Reply detection
+
+After reminders, `Mark Reminded` fans out to `Check Inbox Replies`, a Gmail search for mail from the last 7 days excluding `Re:` subjects. `Match Replies` pairs each inbox address against sent Outreach rows by `contact_email`, one match per address per run. A match flows to both `Mark Replied` (sets `reply_status = replied` and `send_status = replied` on the Outreach row, which stops the follow-up gate) and `Record Reply Full` (fetches the full message body for the handoff payload).
+
+Known limit: a reply from a different address at the same company does not match. Logged in improvements.
+
+## CRM and WhatsApp handoff (stubs)
+
+`Reply CRM Handoff` and `Reply WhatsApp Alert` emit a `pending_credential` payload with the outreach id, company, role, contact and reply snippet. They do nothing external until the credentials exist: a Twenty CRM API key plus base URL, and a WhatsApp Cloud API sender. Wiring those in means replacing the stub code nodes with HTTP calls, no chain rewiring needed.
+
 ## Sheet contract
 
 `Outreach` tab, 19 columns: `outreach_id, date_created, application_id, position_id, company, position_title, contact_name, contact_email, contact_source, subject, body, approval_status, approved_at, sent_at, send_status, followup_stage, followup_due, reply_status, last_updated`
@@ -50,9 +60,8 @@ Settings keys: `outreach_enabled`, `outreach_model`, `outreach_max_per_run`, `ou
 
 ## Not built yet
 
-- Reply detection. `reply_status` exists and the follow-up gate already respects it, but nothing populates it. The next increment is a Gmail search per sent address, then setting `reply_status = replied` and stopping the cadence.
-- CRM and WhatsApp handoff on reply. Both need credentials that do not exist on this instance yet: a Twenty CRM API key and a WhatsApp Cloud API sender. Once they exist, the reply branch writes a CRM record and sends one WhatsApp alert.
 - Threading. Follow-ups go out as new messages with a `Re:` subject rather than true replies in the original thread. Gmail threading usually groups them anyway, but an explicit `threadId` would be cleaner.
+- CRM and WhatsApp live calls. The stubs exist and are wired; they need credentials plus the real endpoint shapes.
 
 ## Deliberate trade
 

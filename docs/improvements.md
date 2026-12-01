@@ -30,4 +30,10 @@ Phase 3 inserts plain text into a native Doc, so headings, bold and bullets are 
 `Update Settings` writes `last_run_status=failed` even on runs that finish cleanly, which makes the settings tab lie about the last execution. Compare the written value against the execution result and fix the source of truth in `Aggregate Stats`.
 
 ### Sheets read quota pressure
-The workflow now performs around twelve sheet reads per run (settings, processed posts, unscored positions, pursue positions, approved applications, expiring positions, reminder candidates, outreach candidates, outreach positions, approved outreach, sent outreach). The Sheets API ceiling is 60 reads per minute per user on this project, so a run that overlaps with manual sheet work can 429 mid execution and abort the tail. Two fixes worth doing: collapse the repeated Positions reads into one read passed through the graph, and set retry on the read nodes so a 429 waits instead of killing the run.
+The workflow now performs around fourteen sheet reads per run and several Gmail reads, on a 60 reads per minute quota. Retries with 20s waits are on every read node. If 429s persist, the real fix is collapsing the repeated Positions reads into one read passed through the graph, plus a dedicated sending inbox on its own quota.
+
+### Reply detection limits
+Match Replies pairs an inbox address against Outreach contact_email. A reply that comes from a different address in the same company, or a thread where the contact forwards internally, will not match. The follow-up cadence keeps running on those rows until the mismatch is handled by hand.
+
+### CRM and WhatsApp handoffs are stubs
+Reply CRM Handoff and Reply WhatsApp Alert emit a pending payload only. They need a Twenty API key plus base URL and a WhatsApp Cloud API sender before they do anything real.

@@ -23,6 +23,9 @@ Current node groups on the live workflow (re-apply after any re-import):
 - **Run stats**: Aggregate Stats, Update Settings, Log Complete
 - **Fit scoring**: Fit Gate, Fit Enabled?, Read Unscored, Fit Batch, Has Batch?, Score Loop, Score Position, Validate Fit, Pace Fit, Fit Rows, Write Fit Back, Fit Stats, Update Fit Stats, Log Fit
 - **Drafting**: Read Pursue Positions, Draft Queue, Draft Loop, Draft Prompt, Draft Documents, Parse Draft, Create App Folder, Create CV Doc, Write CV Text, Create Cover Letter Doc, Write Cover Letter Text, Record Application, Mark Position Drafted, Draft Stats, Update Draft Settings, Notify Gate, Notify Draft Ready
+- **Approval and expiry**: Read Approved, Approval Gate, Approval Loop, Move App Folder, Rename CV, Rename Cover Letter, Mark Approved Row, Read Expiring, Expiry Gate, Mark Expired
+- **Reminders and replies**: Read Reminder Candidates, Reminder Gate, Reminder Loop, Build Reminder, Send Gmail Reminder, Mark Reminded, Check Inbox Replies, Match Replies, Record Reply Full, Mark Replied, Reply CRM Handoff, Reply WhatsApp Alert
+- **Outreach**: Read Outreach Candidates, Read Outreach Positions, Outreach Gate, Outreach Loop, Build Outreach Prompt, Draft Outreach Email, Parse Outreach Email, Record Outreach, Mark Outreach Drafted, Read Outreach Approved, Send Gate, Send Loop, Send First Touch, Mark Outreach Sent, Read Due Followups, Followup Gate, Followup Loop, Send Followup, Mark Followup
 
 ## CLI agents
 
